@@ -1,0 +1,3438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - QR News Kemenag Tikep</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+        
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: #f3f4f6; }
+        
+        .sidebar { transition: all 0.3s ease; }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed .sidebar-text,
+        .sidebar.collapsed .logo-text,
+        .sidebar.collapsed .menu-label { display: none; }
+        
+        .menu-item { transition: all 0.2s ease; }
+        .menu-item:hover { background: rgba(255, 255, 255, 0.1); }
+        .menu-item.active {
+            background: linear-gradient(90deg, #FFD700 0%, #FFA000 100%);
+            color: #1B5E20;
+            font-weight: 600;
+        }
+        .menu-item.active i { color: #1B5E20; }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+        
+        .stat-card { background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%); color: white; }
+        .stat-card.blue { background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%); }
+        .stat-card.purple { background: linear-gradient(135deg, #6A1B9A 0%, #7B1FA2 100%); }
+        .stat-card.orange { background: linear-gradient(135deg, #E65100 0%, #F57C00 100%); }
+        
+        .gradient-green { background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%); }
+        .gold-gradient { background: linear-gradient(135deg, #FFD700 0%, #FFA000 100%); }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(27, 94, 32, 0.3);
+        }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA000 100%);
+            color: #1B5E20;
+            transition: all 0.3s ease;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.3s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #f1f1f1; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #1B5E20; border-radius: 3px; }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        .toast.warning { background: #f59e0b; }
+        .toast.info { background: #3b82f6; }
+        
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1B5E20;
+            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+        }
+        
+        .photo-upload-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto;
+        }
+        
+        .photo-upload-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #FFD700;
+        }
+        
+        .photo-upload-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            cursor: pointer;
+        }
+        
+        .photo-upload-container:hover .photo-upload-overlay {
+            opacity: 1;
+        }
+        
+        .admin-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #FFD700;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 50%;
+        }
+        
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        
+        .strength-weak { background: #ef4444; width: 33%; }
+        .strength-medium { background: #f59e0b; width: 66%; }
+        .strength-strong { background: #10b981; width: 100%; }
+        
+        .tab-profile {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab-profile.active {
+            background: #1B5E20;
+            color: white;
+        }
+        
+        .tab-profile:not(.active) {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+        
+        .tab-profile:not(.active):hover {
+            background: #e5e7eb;
+        }
+        
+        .table-row:hover { background: #f9fafb; }
+        
+        .photo-grid-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        
+        .photo-grid-item:hover .photo-overlay { opacity: 1; }
+        
+        .photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .tab-btn.active {
+            background: #1B5E20;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+        
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        
+        .audio-player {
+            background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #FFD700;
+            border-radius: 3px;
+            transition: width 0.1s;
+        }
+        
+        .live-indicator { animation: pulse 2s infinite; }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .qr-preview-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .color-option.selected {
+            border-color: #1B5E20;
+            transform: scale(1.1);
+        }
+        
+        .drop-zone {
+            border: 2px dashed #d1d5db;
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.dragover {
+            border-color: #1B5E20;
+            background: #f0fdf4;
+        }
+        
+        .image-preview {
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="flex">
+
+<!-- TOAST CONTAINER -->
+<div id="toastContainer"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar fixed left-0 top-0 h-full w-64 gradient-green text-white z-40 overflow-y-auto scrollbar-thin">
+    <div class="p-6 border-b border-green-700">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 gold-gradient rounded-xl flex items-center justify-center flex-shrink-0">
+                <i class="fas fa-qrcode text-green-800 text-xl"></i>
+            </div>
+            <div class="logo-text">
+                <h1 class="font-bold text-lg leading-tight">QR News</h1>
+                <p class="text-xs text-green-200">Kemenag Tikep</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="p-4">
+        <p class="menu-label text-xs text-green-300 uppercase font-semibold mb-3">Menu Utama</p>
+        <nav class="space-y-1">
+            <a href="#" onclick="showSection('dashboard')" class="menu-item active flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="dashboard">
+                <i class="fas fa-tachometer-alt w-5 text-center"></i>
+                <span class="sidebar-text">Dashboard</span>
+            </a>
+            <a href="#" onclick="showSection('kegiatan')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="kegiatan">
+                <i class="fas fa-calendar-alt w-5 text-center"></i>
+                <span class="sidebar-text">Data Kegiatan</span>
+            </a>
+            <a href="#" onclick="showSection('qrcode')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="qrcode">
+                <i class="fas fa-qrcode w-5 text-center"></i>
+                <span class="sidebar-text">Generate QR Code</span>
+            </a>
+            <a href="#" onclick="showSection('berita')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="berita">
+                <i class="fas fa-newspaper w-5 text-center"></i>
+                <span class="sidebar-text">Berita</span>
+            </a>
+            <a href="#" onclick="showSection('album')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="album">
+                <i class="fas fa-images w-5 text-center"></i>
+                <span class="sidebar-text">Album Foto</span>
+            </a>
+            <a href="#" onclick="showSection('video')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="video">
+                <i class="fas fa-video w-5 text-center"></i>
+                <span class="sidebar-text">Video</span>
+            </a>
+            <a href="#" onclick="showSection('dokumen')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="dokumen">
+                <i class="fas fa-file-alt w-5 text-center"></i>
+                <span class="sidebar-text">Dokumen</span>
+            </a>
+            <a href="#" onclick="showSection('sertifikat')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="sertifikat">
+                <i class="fas fa-certificate w-5 text-center"></i>
+                <span class="sidebar-text">Sertifikat</span>
+            </a>
+            <a href="#" onclick="showSection('sambutan')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="sambutan">
+                <i class="fas fa-microphone-alt w-5 text-center"></i>
+                <span class="sidebar-text">Sambutan</span>
+            </a>
+            <a href="#" onclick="showSection('live')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="live">
+                <i class="fas fa-broadcast-tower w-5 text-center"></i>
+                <span class="sidebar-text">Live Streaming</span>
+            </a>
+            <a href="#" onclick="showSection('statistik')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="statistik">
+                <i class="fas fa-chart-bar w-5 text-center"></i>
+                <span class="sidebar-text">Statistik Pengunjung</span>
+            </a>
+            <a href="#" onclick="showSection('pengguna')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="pengguna">
+                <i class="fas fa-users w-5 text-center"></i>
+                <span class="sidebar-text">Pengguna</span>
+            </a>
+            <a href="#" onclick="showSection('pengaturan')" class="menu-item flex items-center space-x-3 px-4 py-3 rounded-xl" data-section="pengaturan">
+                <i class="fas fa-cog w-5 text-center"></i>
+                <span class="sidebar-text">Pengaturan</span>
+            </a>
+        </nav>
+    </div>
+    
+    <div class="p-4 border-t border-green-700 mt-auto">
+        <div class="flex items-center space-x-3">
+            <img id="sidebarAdminPhoto" src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=100" alt="Admin" class="admin-avatar-small">
+            <div class="sidebar-text flex-1 min-w-0">
+                <p id="sidebarAdminName" class="font-semibold text-sm truncate">Dr. H. Ahmad Fauzi</p>
+                <p id="sidebarAdminRole" class="text-xs text-green-200 truncate">Administrator</p>
+            </div>
+            <button onclick="openEditProfileModal()" class="sidebar-text text-green-200 hover:text-white" title="Edit Profil">
+                <i class="fas fa-edit"></i>
+            </button>
+        </div>
+    </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="flex-1 ml-64 transition-all duration-300" id="mainContent">
+    <!-- TOP BAR -->
+    <header class="bg-white shadow-sm sticky top-0 z-30">
+        <div class="flex items-center justify-between px-6 py-4">
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleSidebar()" class="text-gray-600 hover:text-green-700">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div class="relative">
+                    <input type="text" id="globalSearch" placeholder="Cari..." class="pl-10 pr-4 py-2 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 w-64">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button class="relative text-gray-600 hover:text-green-700" onclick="showToast('3 notifikasi baru', 'info')">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="notification-dot"></span>
+                </button>
+                <button class="relative text-gray-600 hover:text-green-700" onclick="showToast('2 pesan belum dibaca', 'info')">
+                    <i class="fas fa-envelope text-xl"></i>
+                    <span class="notification-dot"></span>
+                </button>
+                
+                <div class="relative">
+                    <button onclick="toggleProfileDropdown()" class="flex items-center space-x-3 border-l pl-4 hover:bg-gray-50 rounded-lg px-3 py-2 transition-all">
+                        <img id="topbarAdminPhoto" src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=100" alt="Admin" class="w-10 h-10 rounded-full object-cover">
+                        <div class="text-left">
+                            <p id="topbarAdminName" class="font-semibold text-sm text-gray-800">Admin</p>
+                            <p id="topbarAdminRole" class="text-xs text-gray-500">Kemenag Tikep</p>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                    </button>
+                    
+                    <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+                        <div class="gradient-green p-4 text-white">
+                            <div class="flex items-center space-x-3">
+                                <img id="dropdownAdminPhoto" src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=100" alt="Admin" class="w-12 h-12 rounded-full border-2 border-yellow-400 object-cover">
+                                <div class="flex-1 min-w-0">
+                                    <p id="dropdownAdminName" class="font-semibold text-sm truncate">Dr. H. Ahmad Fauzi</p>
+                                    <p id="dropdownAdminEmail" class="text-xs text-green-200 truncate">admin@kemenag.go.id</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-2">
+                            <button onclick="openEditProfileModal(); toggleProfileDropdown();" class="w-full flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 rounded-xl text-left">
+                                <i class="fas fa-user-edit text-green-600 w-5"></i>
+                                <span class="text-sm text-gray-700">Edit Profil</span>
+                            </button>
+                            <button onclick="showSection('pengaturan'); toggleProfileDropdown();" class="w-full flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 rounded-xl text-left">
+                                <i class="fas fa-cog text-gray-600 w-5"></i>
+                                <span class="text-sm text-gray-700">Pengaturan</span>
+                            </button>
+                            <button onclick="showToast('Fitur logout', 'info'); toggleProfileDropdown();" class="w-full flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 rounded-xl text-left">
+                                <i class="fas fa-sign-out-alt text-red-600 w-5"></i>
+                                <span class="text-sm text-red-600">Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="p-6">
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="content-section active">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+                <p class="text-gray-500">Selamat datang, <span id="dashboardAdminName">Administrator</span>! 👋</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="stat-card rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-calendar-check text-2xl"></i>
+                        </div>
+                        <span class="text-sm bg-white bg-opacity-20 px-3 py-1 rounded-full">+12%</span>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-1" id="statKegiatan">0</h3>
+                    <p class="text-sm opacity-90">Total Kegiatan</p>
+                </div>
+                
+                <div class="stat-card blue rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-newspaper text-2xl"></i>
+                        </div>
+                        <span class="text-sm bg-white bg-opacity-20 px-3 py-1 rounded-full">+8%</span>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-1" id="statBerita">0</h3>
+                    <p class="text-sm opacity-90">Total Berita</p>
+                </div>
+                
+                <div class="stat-card purple rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-2xl"></i>
+                        </div>
+                        <span class="text-sm bg-white bg-opacity-20 px-3 py-1 rounded-full">+25%</span>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-1">2,847</h3>
+                    <p class="text-sm opacity-90">Pengunjung</p>
+                </div>
+                
+                <div class="stat-card orange rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-qrcode text-2xl"></i>
+                        </div>
+                        <span class="text-sm bg-white bg-opacity-20 px-3 py-1 rounded-full">+15%</span>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-1">1,234</h3>
+                    <p class="text-sm opacity-90">QR Code Discan</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Statistik Pengunjung Bulanan</h3>
+                    <canvas id="visitorChart" height="200"></canvas>
+                </div>
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Distribusi Konten</h3>
+                    <canvas id="contentChart" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-gray-800">Aktivitas Terbaru</h3>
+                    <button onclick="clearActivity()" class="text-red-600 text-sm font-medium hover:text-red-800">Hapus Semua</button>
+                </div>
+                <div id="activityList" class="space-y-3"></div>
+            </div>
+        </div>
+        
+        <!-- KEGIATAN -->
+        <div id="kegiatan" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Data Kegiatan</h1>
+                    <p class="text-gray-500">Kelola semua kegiatan Kemenag Tikep</p>
+                </div>
+                <button onclick="openKegiatanModal()" class="btn-primary px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Tambah Kegiatan</span>
+                </button>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+                    <div class="flex items-center space-x-3 flex-wrap gap-3">
+                        <input type="text" id="searchKegiatan" placeholder="Cari kegiatan..." class="px-4 py-2 bg-gray-100 rounded-xl" oninput="renderKegiatan()">
+                        <select id="filterKategoriKegiatan" class="px-4 py-2 bg-gray-100 rounded-xl" onchange="renderKegiatan()">
+                            <option value="">Semua Kategori</option>
+                            <option>Pelatihan</option>
+                            <option>Rapat</option>
+                            <option>Upacara</option>
+                            <option>Sosialisasi</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">No</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Nama Kegiatan</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Tanggal</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Kategori</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Status</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kegiatanTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- QR CODE -->
+        <div id="qrcode" class="content-section">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Generate QR Code</h1>
+                <p class="text-gray-500">Buat QR Code untuk banner kegiatan</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Form Generate QR Code</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Kegiatan</label>
+                            <input type="text" id="qrActivityName" class="w-full px-4 py-3 border border-gray-200 rounded-xl" placeholder="Masukkan nama kegiatan">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">URL/Tautan</label>
+                            <input type="text" id="qrUrl" class="w-full px-4 py-3 border border-gray-200 rounded-xl" placeholder="https://qrnews.kemenag-tikep.id/...">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Warna QR Code</label>
+                            <div class="flex space-x-3">
+                                <button class="color-option bg-green-800 selected" data-color="1B5E20" onclick="selectColor(this)"></button>
+                                <button class="color-option bg-blue-600" data-color="1565C0" onclick="selectColor(this)"></button>
+                                <button class="color-option bg-red-600" data-color="DC2626" onclick="selectColor(this)"></button>
+                                <button class="color-option bg-black" data-color="000000" onclick="selectColor(this)"></button>
+                                <button class="color-option bg-purple-600" data-color="7C3AED" onclick="selectColor(this)"></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Ukuran</label>
+                            <select id="qrSize" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                                <option value="200">200x200 px</option>
+                                <option value="300" selected>300x300 px</option>
+                                <option value="500">500x500 px</option>
+                                <option value="1000">1000x1000 px</option>
+                            </select>
+                        </div>
+                        <button onclick="generateQR()" class="btn-primary w-full py-3 rounded-xl font-medium flex items-center justify-center space-x-2">
+                            <i class="fas fa-qrcode"></i>
+                            <span>Generate QR Code</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Preview QR Code</h3>
+                    <div class="qr-preview-box" id="qrPreview">
+                        <i class="fas fa-qrcode text-6xl text-gray-300 mb-4"></i>
+                        <p class="text-sm text-gray-500">QR Code akan muncul di sini</p>
+                    </div>
+                    <button id="downloadQrBtn" onclick="downloadQR()" class="btn-gold w-full py-3 rounded-xl font-medium mt-4 flex items-center justify-center space-x-2 hidden">
+                        <i class="fas fa-download"></i>
+                        <span>Download QR Code</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card p-6 mt-6">
+                <h3 class="font-bold text-gray-800 mb-4">QR Code yang Telah Dibuat</h3>
+                <div id="qrList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+        
+        <!-- BERITA -->
+        <div id="berita" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Berita</h1>
+                    <p class="text-gray-500">Kelola berita dan informasi kegiatan</p>
+                </div>
+                <button onclick="openBeritaModal()" class="btn-primary px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Tambah Berita</span>
+                </button>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center space-x-3 mb-4 flex-wrap gap-3">
+                    <input type="text" id="searchBerita" placeholder="Cari berita..." class="px-4 py-2 bg-gray-100 rounded-xl" oninput="renderBerita()">
+                    <select id="filterKategoriBerita" class="px-4 py-2 bg-gray-100 rounded-xl" onchange="renderBerita()">
+                        <option value="">Semua Kategori</option>
+                        <option>Pelatihan</option>
+                        <option>Rapat</option>
+                        <option>Upacara</option>
+                        <option>Sosialisasi</option>
+                    </select>
+                </div>
+                <div id="beritaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+        
+        <!-- ALBUM -->
+        <div id="album" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Album Foto</h1>
+                    <p class="text-gray-500">Kelola dokumentasi foto kegiatan</p>
+                </div>
+                <button onclick="openAlbumModal()" class="btn-primary px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                    <i class="fas fa-upload"></i>
+                    <span>Upload Foto</span>
+                </button>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center space-x-3 mb-4 flex-wrap gap-3">
+                    <button class="tab-btn active px-4 py-2 rounded-xl font-medium" data-filter="Semua" onclick="filterAlbum('Semua', this)">Semua</button>
+                    <button class="tab-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium" data-filter="Pelatihan" onclick="filterAlbum('Pelatihan', this)">Pelatihan</button>
+                    <button class="tab-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium" data-filter="Rapat" onclick="filterAlbum('Rapat', this)">Rapat</button>
+                    <button class="tab-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium" data-filter="Upacara" onclick="filterAlbum('Upacara', this)">Upacara</button>
+                </div>
+                <div id="albumGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+            </div>
+        </div>
+        
+        <!-- VIDEO -->
+        <div id="video" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Video</h1>
+                    <p class="text-gray-500">Kelola video dokumentasi kegiatan</p>
+                </div>
+                <button onclick="openVideoModal()" class="btn-primary px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Tambah Video</span>
+                </button>
+            </div>
+            <div class="card p-6">
+                <div id="videoList" class="space-y-4"></div>
+            </div>
+        </div>
+        
+        <!-- DOKUMEN -->
+        <div id="dokumen" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Dokumen</h1>
+                    <p class="text-gray-500">Kelola dokumen kegiatan (SK, Laporan, Undangan)</p>
+                </div>
+                <button onclick="openDokumenModal()" class="btn-primary px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                    <i class="fas fa-upload"></i>
+                    <span>Upload Dokumen</span>
+                </button>
+            </div>
+            
+            <div class="card p-6">
+                <div class="flex items-center space-x-3 mb-4 flex-wrap gap-3">
+                    <button class="tab-btn active px-4 py-2 rounded-xl font-medium" data-filter="Semua" onclick="filterDokumen('Semua', this)">Semua</button>
+                    <button class="tab-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium" data-filter="SK" onclick="filterDokumen('SK', this)">SK</button>
+                    <button class="tab-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium" data-filter="Laporan" onclick="filterDokumen('Laporan', this)">Laporan</button>
+                    <button class="tab-btn px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium" data-filter="Undangan" onclick="filterDokumen('Undangan', this)">Undangan</button>
+                </div>
+                <div id="dokumenList" class="space-y-3"></div>
+            </div>
+        </div>
+        
+        <!-- SERTIFIKAT -->
+        <div id="sertifikat" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Sertifikat</h1>
+                    <p class="text-gray-500">Generate dan kelola sertifikat digital</p>
+                </div>
+                <button onclick="openSertifikatModal()" class="btn-primary px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Generate Sertifikat</span>
+                </button>
+            </div>
+            <div class="card p-6">
+                <div id="sertifikatGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </div>
+        
+        <!-- SAMBUTAN -->
+        <div id="sambutan" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Sambutan</h1>
+                    <p class="text-gray-500">Kelola audio sambutan pejabat</p>
+                </div>
+                <button onclick="openSambutanModal()" class="btn-primary px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Tambah Sambutan</span>
+                </button>
+            </div>
+            <div class="card p-6">
+                <div id="sambutanList" class="space-y-4"></div>
+            </div>
+            
+            <div id="audioPlayer" class="fixed bottom-0 left-0 right-0 audio-player shadow-2xl hidden" style="max-width: calc(100% - 256px); margin-left: 256px;">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center space-x-3">
+                        <img id="playerImage" src="" alt="Speaker" class="w-12 h-12 rounded-full border-2 border-yellow-400">
+                        <div>
+                            <p id="playerName" class="font-semibold">Nama Pembicara</p>
+                            <p id="playerTitle" class="text-xs opacity-80">Judul Sambutan</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAudioPlayer()" class="text-white hover:text-yellow-400">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="progress-bar mb-3" onclick="seekAudio(event)">
+                    <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span id="currentTime" class="text-xs">0:00</span>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="skipAudio(-10)" class="text-white hover:text-yellow-400"><i class="fas fa-backward"></i></button>
+                        <button id="playPauseBtn" onclick="togglePlayPause()" class="w-12 h-12 gold-gradient rounded-full flex items-center justify-center text-green-800">
+                            <i class="fas fa-play ml-1"></i>
+                        </button>
+                        <button onclick="skipAudio(10)" class="text-white hover:text-yellow-400"><i class="fas fa-forward"></i></button>
+                    </div>
+                    <span id="duration" class="text-xs">0:00</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- LIVE STREAMING -->
+        <div id="live" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Live Streaming</h1>
+                    <p class="text-gray-500">Kelola siaran langsung kegiatan</p>
+                </div>
+                <button onclick="startLiveStream()" class="bg-red-600 text-white px-6 py-3 rounded-xl font-medium flex items-center space-x-2 hover:bg-red-700 transition-all">
+                    <i class="fas fa-broadcast-tower"></i>
+                    <span>Mulai Live Streaming</span>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Live Streaming Aktif</h3>
+                    <div id="livePlayer" class="bg-gray-900 rounded-2xl overflow-hidden mb-4">
+                        <div class="aspect-video relative flex items-center justify-center">
+                            <div class="text-center text-white">
+                                <i class="fas fa-video-slash text-6xl mb-4 opacity-50"></i>
+                                <p class="text-lg">Tidak ada live streaming aktif</p>
+                                <p class="text-sm opacity-70 mt-2">Klik "Mulai Live Streaming" untuk memulai</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="liveInfo">
+                        <p class="text-sm text-gray-500">Belum ada siaran langsung</p>
+                    </div>
+                </div>
+                
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Jadwal Streaming Mendatang</h3>
+                    <div id="jadwalList" class="space-y-3"></div>
+                    <button onclick="openJadwalModal()" class="btn-primary w-full py-3 rounded-xl font-medium mt-4 flex items-center justify-center space-x-2">
+                        <i class="fas fa-plus"></i>
+                        <span>Tambah Jadwal</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- STATISTIK -->
+        <div id="statistik" class="content-section">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Statistik Pengunjung</h1>
+                <p class="text-gray-500">Analitik dan laporan pengunjung aplikasi</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-green-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm text-green-600 font-medium">+12.5%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-1">2,847</h3>
+                    <p class="text-sm text-gray-500">Total Pengunjung</p>
+                </div>
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-qrcode text-blue-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm text-blue-600 font-medium">+8.3%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-1" id="statTotalQR">1,234</h3>
+                    <p class="text-sm text-gray-500">QR Code Discan</p>
+                </div>
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-download text-purple-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm text-purple-600 font-medium">+15.2%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-1" id="statTotalDownload">856</h3>
+                    <p class="text-sm text-gray-500">Dokumen Diunduh</p>
+                </div>
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-clock text-orange-600 text-xl"></i>
+                        </div>
+                        <span class="text-sm text-orange-600 font-medium">+5.7%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-1">4:32</h3>
+                    <p class="text-sm text-gray-500">Rata-rata Durasi</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Pengunjung 7 Hari Terakhir</h3>
+                    <canvas id="weeklyChart" height="200"></canvas>
+                </div>
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Sumber Trafik</h3>
+                    <canvas id="trafficChart" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="card p-6">
+                <h3 class="font-bold text-gray-800 mb-4">Konten Terpopuler</h3>
+                <div id="popularContent" class="space-y-3"></div>
+            </div>
+        </div>
+        
+        <!-- PENGGUNA -->
+        <div id="pengguna" class="content-section">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800">Pengguna</h1>
+                    <p class="text-gray-500">Kelola pengguna dan hak akses</p>
+                </div>
+                <button onclick="openPenggunaModal()" class="btn-primary px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Tambah Pengguna</span>
+                </button>
+            </div>
+            <div class="card p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">No</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Nama</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Email</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Role</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Status</th>
+                                <th class="text-left py-3 px-4 text-sm font-semibold text-gray-600">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="penggunaTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PENGATURAN -->
+        <div id="pengaturan" class="content-section">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">Pengaturan</h1>
+                <p class="text-gray-500">Konfigurasi aplikasi dan profil administrator</p>
+            </div>
+            
+            <div class="profile-header mb-6">
+                <div class="relative z-10 flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+                    <div class="photo-upload-container flex-shrink-0">
+                        <img id="settingsAdminPhoto" src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=200" alt="Admin Photo">
+                        <div class="photo-upload-overlay" onclick="document.getElementById('settingsPhotoUpload').click()">
+                            <div class="text-center text-white">
+                                <i class="fas fa-camera text-3xl mb-2"></i>
+                                <p class="text-sm font-medium">Ubah Foto</p>
+                            </div>
+                        </div>
+                        <input type="file" id="settingsPhotoUpload" accept="image/*" class="hidden" onchange="handleSettingsPhotoUpload(event)">
+                    </div>
+                    
+                    <div class="flex-1 text-center md:text-left">
+                        <h2 id="settingsAdminName" class="text-2xl font-bold mb-1">Dr. H. Ahmad Fauzi, M.Ag.</h2>
+                        <p id="settingsAdminJabatan" class="text-green-200 mb-2">Kepala Kantor Kemenag Kabutin Tikep</p>
+                        <p id="settingsAdminEmail" class="text-sm text-green-100 mb-3"><i class="fas fa-envelope mr-2"></i>admin@kemenag-tikep.go.id</p>
+                        <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                            <span class="badge badge-success">Super Admin</span>
+                            <span class="badge" style="background: rgba(255,255,255,0.2); color: white;">Aktif</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="openEditProfileModal()" class="btn-gold px-6 py-3 rounded-xl font-medium flex items-center space-x-2">
+                        <i class="fas fa-user-edit"></i>
+                        <span>Edit Profil</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex space-x-3 mb-6 overflow-x-auto">
+                <button class="tab-profile active" onclick="switchSettingsTab('profil', this)">
+                    <i class="fas fa-user mr-2"></i>Profil Administrator
+                </button>
+                <button class="tab-profile" onclick="switchSettingsTab('umum', this)">
+                    <i class="fas fa-cog mr-2"></i>Pengaturan Umum
+                </button>
+                <button class="tab-profile" onclick="switchSettingsTab('notifikasi', this)">
+                    <i class="fas fa-bell mr-2"></i>Notifikasi
+                </button>
+                <button class="tab-profile" onclick="switchSettingsTab('keamanan', this)">
+                    <i class="fas fa-shield-alt mr-2"></i>Keamanan
+                </button>
+                <button class="tab-profile" onclick="switchSettingsTab('backup', this)">
+                    <i class="fas fa-database mr-2"></i>Backup
+                </button>
+            </div>
+            
+            <div id="tab-profil" class="settings-tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card p-6">
+                        <h3 class="font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-user-circle text-green-600 mr-2"></i>
+                            Informasi Pribadi
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                                <input type="text" id="profileNama" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Gelar/Title</label>
+                                <input type="text" id="profileGelar" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Jabatan</label>
+                                <input type="text" id="profileJabatan" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">NIP</label>
+                                <input type="text" id="profileNIP" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon</label>
+                                <input type="tel" id="profileTelepon" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6">
+                        <h3 class="font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-envelope text-green-600 mr-2"></i>
+                            Informasi Kontak
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" id="profileEmail" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+                                <textarea id="profileAlamat" class="w-full px-4 py-3 border border-gray-200 rounded-xl" rows="3"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Bergabung</label>
+                                <input type="date" id="profileJoinDate" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Bio/Deskripsi</label>
+                                <textarea id="profileBio" class="w-full px-4 py-3 border border-gray-200 rounded-xl" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card p-6 mt-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-1">Simpan Perubahan Profil</h3>
+                            <p class="text-sm text-gray-500">Perubahan akan diterapkan ke seluruh aplikasi</p>
+                        </div>
+                        <button onclick="saveProfileSettings()" class="btn-primary px-8 py-3 rounded-xl font-medium">
+                            <i class="fas fa-save mr-2"></i> Simpan Profil
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-umum" class="settings-tab-content hidden">
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Pengaturan Umum Aplikasi</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Aplikasi</label>
+                            <input type="text" id="settingAppName" value="QR News Kemenag Tikep" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
+                            <textarea id="settingAppDesc" class="w-full px-4 py-3 border border-gray-200 rounded-xl" rows="3">Aplikasi dokumentasi digital kegiatan Kementerian Agama Kabupaten Tikep</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Logo Aplikasi</label>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-qrcode text-4xl text-green-600"></i>
+                                </div>
+                                <button onclick="document.getElementById('logoUpload').click()" class="btn-primary px-4 py-2 rounded-xl text-sm">Upload Logo</button>
+                                <input type="file" id="logoUpload" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-6 mt-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-1">Simpan Perubahan</h3>
+                            <p class="text-sm text-gray-500">Pastikan semua perubahan telah disimpan</p>
+                        </div>
+                        <button onclick="saveGeneralSettings()" class="btn-primary px-8 py-3 rounded-xl font-medium">
+                            <i class="fas fa-save mr-2"></i> Simpan Pengaturan
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-notifikasi" class="settings-tab-content hidden">
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Pengaturan Notifikasi</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium text-gray-800">Email Notifikasi</p>
+                                <p class="text-sm text-gray-500">Kirim notifikasi via email</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="notifEmail" checked class="sr-only peer" onchange="saveNotificationSettings()">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium text-gray-800">Push Notification</p>
+                                <p class="text-sm text-gray-500">Kirim push notification</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="notifPush" checked class="sr-only peer" onchange="saveNotificationSettings()">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium text-gray-800">SMS Notifikasi</p>
+                                <p class="text-sm text-gray-500">Kirim notifikasi via SMS</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="notifSMS" class="sr-only peer" onchange="saveNotificationSettings()">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-keamanan" class="settings-tab-content hidden">
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-key text-green-600 mr-2"></i>
+                        Ganti Password Administrator
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password Lama</label>
+                            <div class="relative">
+                                <input type="password" id="oldPassword" class="w-full px-4 py-3 border border-gray-200 rounded-xl pr-12" placeholder="Masukkan password lama">
+                                <button onclick="togglePasswordVisibility('oldPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password Baru</label>
+                            <div class="relative">
+                                <input type="password" id="newPassword" class="w-full px-4 py-3 border border-gray-200 rounded-xl pr-12" placeholder="Masukkan password baru" oninput="checkPasswordStrength(this.value)">
+                                <button onclick="togglePasswordVisibility('newPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="mt-2">
+                                <div class="bg-gray-200 rounded-full overflow-hidden">
+                                    <div id="passwordStrength" class="password-strength"></div>
+                                </div>
+                                <p id="passwordStrengthText" class="text-xs text-gray-500 mt-1">Minimal 8 karakter dengan kombinasi huruf, angka, dan simbol</p>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Konfirmasi Password Baru</label>
+                            <div class="relative">
+                                <input type="password" id="confirmPassword" class="w-full px-4 py-3 border border-gray-200 rounded-xl pr-12" placeholder="Ulangi password baru">
+                                <button onclick="togglePasswordVisibility('confirmPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <p id="passwordMatch" class="text-xs mt-1"></p>
+                        </div>
+                        <button onclick="changePassword()" class="btn-primary w-full py-3 rounded-xl font-medium">
+                            <i class="fas fa-lock mr-2"></i> Ubah Password
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card p-6 mt-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Two-Factor Authentication</h3>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                        <div>
+                            <p class="font-medium text-gray-800">2FA</p>
+                            <p class="text-sm text-gray-500">Aktifkan autentikasi dua faktor</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="setting2FA" checked class="sr-only peer" onchange="saveSecuritySettings()">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-backup" class="settings-tab-content hidden">
+                <div class="card p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Backup & Restore</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-medium text-gray-800">Auto Backup</p>
+                                <p class="text-sm text-gray-500">Backup otomatis setiap hari</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="settingAutoBackup" checked class="sr-only peer" onchange="saveBackupSettings()">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                            </label>
+                        </div>
+                        <button onclick="backupData()" class="btn-primary w-full py-3 rounded-xl font-medium">
+                            <i class="fas fa-download mr-2"></i> Backup Data Sekarang
+                        </button>
+                        <button onclick="document.getElementById('restoreFile').click()" class="w-full py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-upload mr-2"></i> Restore Data
+                        </button>
+                        <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreData(event)">
+                        <button onclick="resetAllData()" class="w-full py-3 rounded-xl font-medium border-2 border-red-200 text-red-600 hover:bg-red-50">
+                            <i class="fas fa-trash mr-2"></i> Reset Semua Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- MODAL EDIT PROFIL -->
+<div id="editProfileModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('editProfileModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">
+                <i class="fas fa-user-edit text-green-600 mr-2"></i>
+                Edit Profil Administrator
+            </h3>
+            <button onclick="closeModal('editProfileModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="mb-6">
+            <label class="block text-sm font-medium text-gray-700 mb-3 text-center">Foto Profil Administrator</label>
+            <div class="photo-upload-container">
+                <img id="modalAdminPhoto" src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=200" alt="Admin Photo">
+                <div class="photo-upload-overlay" onclick="document.getElementById('modalPhotoUpload').click()">
+                    <div class="text-center text-white">
+                        <i class="fas fa-camera text-3xl mb-2"></i>
+                        <p class="text-sm font-medium">Klik untuk ubah foto</p>
+                    </div>
+                </div>
+                <input type="file" id="modalPhotoUpload" accept="image/*" class="hidden" onchange="handleModalPhotoUpload(event)">
+            </div>
+            <div class="flex justify-center space-x-3 mt-4">
+                <button onclick="document.getElementById('modalPhotoUpload').click()" class="btn-primary px-4 py-2 rounded-lg text-sm">
+                    <i class="fas fa-upload mr-2"></i>Upload Foto
+                </button>
+                <button onclick="removeAdminPhoto()" class="btn-danger px-4 py-2 rounded-lg text-sm">
+                    <i class="fas fa-trash mr-2"></i>Hapus Foto
+                </button>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap *</label>
+                <input type="text" id="modalNama" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Gelar/Title</label>
+                <input type="text" id="modalGelar" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Jabatan *</label>
+                <input type="text" id="modalJabatan" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">NIP</label>
+                <input type="text" id="modalNIP" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                <input type="email" id="modalEmail" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon</label>
+                <input type="tel" id="modalTelepon" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+            <textarea id="modalAlamat" class="w-full px-4 py-3 border border-gray-200 rounded-xl" rows="2"></textarea>
+        </div>
+        
+        <div class="mt-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Bio/Deskripsi</label>
+            <textarea id="modalBio" class="w-full px-4 py-3 border border-gray-200 rounded-xl" rows="2"></textarea>
+        </div>
+        
+        <div class="flex space-x-3 pt-6">
+            <button onclick="closeModal('editProfileModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+            <button onclick="saveProfileFromModal()" class="flex-1 btn-primary py-3 rounded-xl font-medium">
+                <i class="fas fa-save mr-2"></i> Simpan Perubahan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL KEGIATAN -->
+<div id="kegiatanModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('kegiatanModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800" id="kegiatanModalTitle">Tambah Kegiatan Baru</h3>
+            <button onclick="closeModal('kegiatanModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <input type="hidden" id="kegiatanId">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Kegiatan</label>
+                <input type="text" id="kegiatanNama" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                <input type="date" id="kegiatanTanggal" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                <select id="kegiatanKategori" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                    <option>Pelatihan</option>
+                    <option>Rapat</option>
+                    <option>Upacara</option>
+                    <option>Sosialisasi</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label>
+                <input type="text" id="kegiatanLokasi" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                <select id="kegiatanStatus" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                    <option>Selesai</option>
+                    <option>Berlangsung</option>
+                    <option>Akan Datang</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Deskripsi</label>
+                <textarea id="kegiatanDeskripsi" class="w-full px-4 py-3 border border-gray-200 rounded-xl" rows="3"></textarea>
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('kegiatanModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="saveKegiatan()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL BERITA -->
+<div id="beritaModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('beritaModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800" id="beritaModalTitle">Tambah Berita Baru</h3>
+            <button onclick="closeModal('beritaModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <input type="hidden" id="beritaId">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Judul Berita</label>
+                <input type="text" id="beritaJudul" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                <select id="beritaKategori" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                    <option>Pelatihan</option>
+                    <option>Rapat</option>
+                    <option>Upacara</option>
+                    <option>Sosialisasi</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Konten Berita</label>
+                <textarea id="beritaKonten" class="w-full px-4 py-3 border border-gray-200 rounded-xl" rows="5"></textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Foto Thumbnail</label>
+                <div class="drop-zone rounded-xl p-6 text-center cursor-pointer" onclick="document.getElementById('beritaFile').click()">
+                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-sm text-gray-500">Klik atau drag file ke sini</p>
+                    <input type="file" id="beritaFile" accept="image/*" class="hidden" onchange="handleBeritaFile(event)">
+                </div>
+                <img id="beritaPreview" class="image-preview mt-3 hidden">
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('beritaModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="saveBerita()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Publikasikan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ALBUM -->
+<div id="albumModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('albumModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Upload Foto</h3>
+            <button onclick="closeModal('albumModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                <select id="albumKategori" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                    <option>Pelatihan</option>
+                    <option>Rapat</option>
+                    <option>Upacara</option>
+                    <option>Sosialisasi</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Foto</label>
+                <div class="drop-zone rounded-xl p-6 text-center cursor-pointer" onclick="document.getElementById('albumFile').click()">
+                    <i class="fas fa-images text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-sm text-gray-500">Klik untuk pilih foto</p>
+                    <input type="file" id="albumFile" accept="image/*" multiple class="hidden" onchange="handleAlbumFiles(event)">
+                </div>
+                <div id="albumPreviewList" class="grid grid-cols-3 gap-2 mt-3"></div>
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('albumModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="saveAlbum()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Upload</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL VIDEO -->
+<div id="videoModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('videoModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800" id="videoModalTitle">Tambah Video</h3>
+            <button onclick="closeModal('videoModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <input type="hidden" id="videoId">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Judul Video</label>
+                <input type="text" id="videoJudul" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">URL Video (YouTube/Embed)</label>
+                <input type="text" id="videoUrl" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Thumbnail</label>
+                <div class="drop-zone rounded-xl p-6 text-center cursor-pointer" onclick="document.getElementById('videoFile').click()">
+                    <i class="fas fa-video text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-sm text-gray-500">Klik untuk pilih thumbnail</p>
+                    <input type="file" id="videoFile" accept="image/*" class="hidden" onchange="handleVideoFile(event)">
+                </div>
+                <img id="videoPreview" class="image-preview mt-3 hidden">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Durasi</label>
+                <input type="text" id="videoDurasi" class="w-full px-4 py-3 border border-gray-200 rounded-xl" placeholder="12:45">
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('videoModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="saveVideo()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DOKUMEN -->
+<div id="dokumenModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('dokumenModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Upload Dokumen</h3>
+            <button onclick="closeModal('dokumenModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Judul Dokumen</label>
+                <input type="text" id="dokumenJudul" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Kategori</label>
+                <select id="dokumenKategori" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                    <option>SK</option>
+                    <option>Laporan</option>
+                    <option>Undangan</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">File Dokumen</label>
+                <div class="drop-zone rounded-xl p-6 text-center cursor-pointer" onclick="document.getElementById('dokumenFile').click()">
+                    <i class="fas fa-file-upload text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-sm text-gray-500">Klik untuk pilih file</p>
+                    <input type="file" id="dokumenFile" class="hidden" onchange="handleDokumenFile(event)">
+                </div>
+                <p id="dokumenFileName" class="text-sm text-gray-600 mt-2 hidden"></p>
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('dokumenModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="saveDokumen()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Upload</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SERTIFIKAT -->
+<div id="sertifikatModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('sertifikatModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Generate Sertifikat</h3>
+            <button onclick="closeModal('sertifikatModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Peserta</label>
+                <input type="text" id="sertifikatNama" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Kegiatan</label>
+                <input type="text" id="sertifikatKegiatan" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                <input type="date" id="sertifikatTanggal" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('sertifikatModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="saveSertifikat()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Generate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SAMBUTAN -->
+<div id="sambutanModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('sambutanModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800" id="sambutanModalTitle">Tambah Sambutan</h3>
+            <button onclick="closeModal('sambutanModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <input type="hidden" id="sambutanId">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Pembicara</label>
+                <input type="text" id="sambutanNama" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Jabatan</label>
+                <input type="text" id="sambutanJabatan" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Judul Sambutan</label>
+                <input type="text" id="sambutanJudul" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Foto Pembicara</label>
+                <div class="drop-zone rounded-xl p-6 text-center cursor-pointer" onclick="document.getElementById('sambutanFile').click()">
+                    <i class="fas fa-user text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-sm text-gray-500">Klik untuk pilih foto</p>
+                    <input type="file" id="sambutanFile" accept="image/*" class="hidden" onchange="handleSambutanFile(event)">
+                </div>
+                <img id="sambutanPreview" class="image-preview mt-3 hidden">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">File Audio</label>
+                <div class="drop-zone rounded-xl p-6 text-center cursor-pointer" onclick="document.getElementById('sambutanAudio').click()">
+                    <i class="fas fa-music text-4xl text-gray-400 mb-2"></i>
+                    <p class="text-sm text-gray-500">Klik untuk pilih file audio</p>
+                    <input type="file" id="sambutanAudio" accept="audio/*" class="hidden" onchange="handleSambutanAudio(event)">
+                </div>
+                <p id="sambutanAudioName" class="text-sm text-gray-600 mt-2 hidden"></p>
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('sambutanModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="saveSambutan()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PENGGUNA -->
+<div id="penggunaModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('penggunaModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800" id="penggunaModalTitle">Tambah Pengguna</h3>
+            <button onclick="closeModal('penggunaModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <input type="hidden" id="penggunaId">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                <input type="text" id="penggunaNama" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <input type="email" id="penggunaEmail" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Jabatan</label>
+                <input type="text" id="penggunaJabatan" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                <select id="penggunaRole" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                    <option>Super Admin</option>
+                    <option>Admin</option>
+                    <option>Editor</option>
+                    <option>Viewer</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                <select id="penggunaStatus" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+                    <option>Aktif</option>
+                    <option>Nonaktif</option>
+                </select>
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('penggunaModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="savePengguna()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL JADWAL LIVE -->
+<div id="jadwalModal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0" onclick="closeModal('jadwalModal')"></div>
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl p-6 w-full max-w-lg">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold text-gray-800">Tambah Jadwal Streaming</h3>
+            <button onclick="closeModal('jadwalModal')" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Judul Acara</label>
+                <input type="text" id="jadwalJudul" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal & Waktu</label>
+                <input type="datetime-local" id="jadwalWaktu" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Lokasi</label>
+                <input type="text" id="jadwalLokasi" class="w-full px-4 py-3 border border-gray-200 rounded-xl">
+            </div>
+            <div class="flex space-x-3 pt-4">
+                <button onclick="closeModal('jadwalModal')" class="flex-1 py-3 rounded-xl font-medium border-2 border-gray-200 text-gray-700 hover:bg-gray-50">Batal</button>
+                <button onclick="saveJadwal()" class="flex-1 btn-primary py-3 rounded-xl font-medium">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// DATA STORE
+const defaultAdminProfile = {
+    nama: 'Dr. H. Ahmad Fauzi',
+    gelar: 'M.Ag.',
+    jabatan: 'Kepala Kantor Kemenag Kabutin Tikep',
+    nip: '196805121990031008',
+    email: 'ahmad.fauzi@kemenag-tikep.go.id',
+    telepon: '081234567890',
+    alamat: 'Jl. Kemenag No. 1, Tikep',
+    bio: 'Kepala Kantor Kementerian Agama Kabupaten Tikep',
+    joinDate: '2020-01-15',
+    foto: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=200',
+    password: 'admin123'
+};
+
+const defaultData = {
+    adminProfile: JSON.parse(JSON.stringify(defaultAdminProfile)),
+    kegiatan: [
+        { id: 1, nama: 'Pelatihan Literasi Digital 2024', tanggal: '2024-05-12', kategori: 'Pelatihan', lokasi: 'Aula Kemenag Tikep', status: 'Selesai', deskripsi: 'Pelatihan digitalisasi untuk seluruh staf' },
+        { id: 2, nama: 'Rapat Koordinasi Bulanan', tanggal: '2024-05-10', kategori: 'Rapat', lokasi: 'Ruang Rapat Lt.2', status: 'Selesai', deskripsi: 'Rapat koordinasi bulanan seluruh divisi' },
+        { id: 3, nama: 'Upacara Hari Santri Nasional', tanggal: '2024-05-05', kategori: 'Upacara', lokasi: 'Lapangan Kemenag', status: 'Selesai', deskripsi: 'Upacara peringatan hari santri' }
+    ],
+    berita: [
+        { id: 1, judul: 'QR News Kemenag Tikep Launching', kategori: 'Pelatihan', konten: 'Kementerian Agama Kabupaten Tikep menggelar pelatihan digitalisasi masjid dan peluncuran aplikasi QR News', gambar: 'https://images.unsplash.com/photo-1564121211834-e89889429e7f?w=400', tanggal: '2024-05-12', views: 234 },
+        { id: 2, judul: 'Pelatihan Literasi Digital 2024', kategori: 'Pelatihan', konten: 'Kementerian Agama Kabunti Tikep menggelar pelatihan digitalisasi masjid', gambar: 'https://images.unsplash.com/photo-1519810755548-39de2172bf6a?w=400', tanggal: '2024-05-10', views: 156 },
+        { id: 3, judul: 'Sosialisasi Program Pendidikan Islam', kategori: 'Sosialisasi', konten: 'Sosialisasi program bantuan pendidikan Islam untuk madrasah se-Kabupaten Tikep', gambar: 'https://images.unsplash.com/photo-1542358882-26989903d71b?w=400', tanggal: '2024-05-08', views: 89 }
+    ],
+    album: [
+        { id: 1, gambar: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=400', kategori: 'Pelatihan', tanggal: '2024-05-12' },
+        { id: 2, gambar: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=400', kategori: 'Rapat', tanggal: '2024-05-10' },
+        { id: 3, gambar: 'https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=400', kategori: 'Upacara', tanggal: '2024-05-05' }
+    ],
+    video: [
+        { id: 1, judul: 'Pelatihan Literasi Digital 2024', url: '', thumbnail: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600', durasi: '12:45', tanggal: '2024-05-12', views: 234 },
+        { id: 2, judul: 'Pelatihan Gutra Madrasah 2024', url: '', thumbnail: 'https://images.unsplash.com/photo-1542358882-26989903d71b?w=600', durasi: '15:30', tanggal: '2024-05-10', views: 156 }
+    ],
+    dokumen: [
+        { id: 1, judul: 'Surat Keputusan Nomor 123/2024', kategori: 'SK', tipe: 'PDF', ukuran: '2.4 MB', tanggal: '2024-05-12', fileName: 'SK-123-2024.pdf' },
+        { id: 2, judul: 'Laporan Kegiatan Q1 2024', kategori: 'Laporan', tipe: 'DOC', ukuran: '1.8 MB', tanggal: '2024-05-10', fileName: 'Laporan-Q1-2024.docx' }
+    ],
+    sertifikat: [
+        { id: 1, nama: 'Ima Novan Kohar', kegiatan: 'Pelatihan Literasi Digital 2024', tanggal: '2024-05-12' },
+        { id: 2, nama: 'Fatolod Tikep', kegiatan: 'Pelatihan Literasi Digital 2024', tanggal: '2024-05-12' }
+    ],
+    sambutan: [
+        { id: 1, nama: 'Dr. H. Ahmad Fauzi, M.Ag.', jabatan: 'Kepala Kantor Kemenag Kabutin Tikep', judul: 'Sambutan Pembukaan Pelatihan Literasi Digital', gambar: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=200', audio: null, audioName: 'sambutan-1.mp3', durasi: '08:23' }
+    ],
+    qrCodes: [],
+    jadwal: [
+        { id: 1, judul: 'Sosialisasi Program Bantulan Pendidikan Islam', waktu: '2024-05-15T14:00', lokasi: 'Aula Kemenag', mengingat: 45 }
+    ],
+    pengguna: [
+        { id: 1, nama: 'Dr. H. Ahmad Fauzi, M.Ag.', email: 'ahmad.fauzi@kemenag.go.id', jabatan: 'Kepala Kantor', role: 'Super Admin', status: 'Aktif', gambar: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=100' },
+        { id: 2, nama: 'Drs. H. Syamsuddin, M.Pd.', email: 'syamsuddin@kemenag.go.id', jabatan: 'Kasubbag TU', role: 'Admin', status: 'Aktif', gambar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100' }
+    ],
+    aktivitas: [],
+    settings: {
+        appName: 'QR News Kemenag Tikep',
+        appDesc: 'Aplikasi dokumentasi digital kegiatan Kementerian Agama Kabupaten Tikep',
+        notifEmail: true,
+        notifPush: true,
+        notifSMS: false,
+        twoFA: true,
+        autoBackup: true
+    },
+    liveStream: null
+};
+
+function loadData() {
+    const saved = localStorage.getItem('qrnews_admin_data_v3');
+    if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+            ...JSON.parse(JSON.stringify(defaultData)),
+            ...parsed,
+            adminProfile: { ...JSON.parse(JSON.stringify(defaultAdminProfile)), ...(parsed.adminProfile || {}) }
+        };
+    }
+    return JSON.parse(JSON.stringify(defaultData));
+}
+
+function saveData() {
+    localStorage.setItem('qrnews_admin_data_v3', JSON.stringify(appData));
+}
+
+let appData = loadData();
+
+// UTILITY FUNCTIONS
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    const icons = { success: 'check-circle', error: 'exclamation-circle', warning: 'exclamation-triangle', info: 'info-circle' };
+    toast.innerHTML = `<i class="fas fa-${icons[type]} mr-2"></i>${message}`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(400px)';
+        toast.style.transition = 'all 0.3s';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '-';
+    const date = new Date(dateStr);
+    const options = { day: 'numeric', month: 'long', year: 'numeric' };
+    return date.toLocaleDateString('id-ID', options);
+}
+
+function getTimeAgo(isoString) {
+    const now = new Date();
+    const date = new Date(isoString);
+    const seconds = Math.floor((now - date) / 1000);
+    if (seconds < 60) return 'Baru saja';
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} menit lalu`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} jam lalu`;
+    return `${Math.floor(seconds / 86400)} hari lalu`;
+}
+
+function addActivity(action, detail) {
+    appData.aktivitas.unshift({ id: Date.now(), action, detail, waktu: new Date().toISOString() });
+    if (appData.aktivitas.length > 20) appData.aktivitas.pop();
+    saveData();
+    renderActivity();
+}
+
+function clearActivity() {
+    appData.aktivitas = [];
+    saveData();
+    renderActivity();
+    showToast('Aktivitas dihapus', 'success');
+}
+
+// NAVIGATION
+function showSection(sectionId) {
+    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+    const menuItem = document.querySelector(`[data-section="${sectionId}"]`);
+    if (menuItem) menuItem.classList.add('active');
+    
+    if (sectionId === 'dashboard') { updateDashboardStats(); renderActivity(); setTimeout(initCharts, 100); }
+    else if (sectionId === 'kegiatan') renderKegiatan();
+    else if (sectionId === 'berita') renderBerita();
+    else if (sectionId === 'album') renderAlbum();
+    else if (sectionId === 'video') renderVideo();
+    else if (sectionId === 'dokumen') renderDokumen();
+    else if (sectionId === 'sertifikat') renderSertifikat();
+    else if (sectionId === 'sambutan') renderSambutan();
+    else if (sectionId === 'live') { renderLiveStream(); renderJadwal(); }
+    else if (sectionId === 'statistik') { updateStatistikStats(); setTimeout(initStatistikCharts, 100); }
+    else if (sectionId === 'pengguna') renderPengguna();
+    else if (sectionId === 'qrcode') renderQRList();
+    else if (sectionId === 'pengaturan') loadProfileSettings();
+    
+    window.scrollTo(0, 0);
+}
+
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    sidebar.classList.toggle('collapsed');
+    if (sidebar.classList.contains('collapsed')) {
+        mainContent.classList.remove('ml-64');
+        mainContent.classList.add('ml-20');
+    } else {
+        mainContent.classList.remove('ml-20');
+        mainContent.classList.add('ml-64');
+    }
+}
+
+function openModal(modalId) { document.getElementById(modalId).classList.remove('hidden'); }
+function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
+
+function toggleProfileDropdown() {
+    document.getElementById('profileDropdown').classList.toggle('hidden');
+}
+
+document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('profileDropdown');
+    if (!e.target.closest('#profileDropdown') && !e.target.closest('button[onclick*="toggleProfileDropdown"]')) {
+        dropdown.classList.add('hidden');
+    }
+});
+
+// UPDATE ADMIN UI
+function updateAdminUI() {
+    const profile = appData.adminProfile;
+    const fullName = profile.gelar ? `${profile.nama}, ${profile.gelar}` : profile.nama;
+    const shortName = profile.nama.split(' ').slice(-2).join(' ');
+    
+    document.getElementById('sidebarAdminPhoto').src = profile.foto;
+    document.getElementById('sidebarAdminName').textContent = shortName;
+    document.getElementById('sidebarAdminRole').textContent = profile.jabatan;
+    
+    document.getElementById('topbarAdminPhoto').src = profile.foto;
+    document.getElementById('topbarAdminName').textContent = shortName;
+    document.getElementById('topbarAdminRole').textContent = profile.jabatan;
+    
+    document.getElementById('dropdownAdminPhoto').src = profile.foto;
+    document.getElementById('dropdownAdminName').textContent = fullName;
+    document.getElementById('dropdownAdminEmail').textContent = profile.email;
+    
+    document.getElementById('dashboardAdminName').textContent = shortName;
+    
+    document.getElementById('settingsAdminPhoto').src = profile.foto;
+    document.getElementById('settingsAdminName').textContent = fullName;
+    document.getElementById('settingsAdminJabatan').textContent = profile.jabatan;
+    document.getElementById('settingsAdminEmail').innerHTML = `<i class="fas fa-envelope mr-2"></i>${profile.email}`;
+}
+
+// EDIT PROFILE MODAL
+function openEditProfileModal() {
+    const profile = appData.adminProfile;
+    document.getElementById('modalNama').value = profile.nama;
+    document.getElementById('modalGelar').value = profile.gelar || '';
+    document.getElementById('modalJabatan').value = profile.jabatan;
+    document.getElementById('modalNIP').value = profile.nip || '';
+    document.getElementById('modalEmail').value = profile.email;
+    document.getElementById('modalTelepon').value = profile.telepon || '';
+    document.getElementById('modalAlamat').value = profile.alamat || '';
+    document.getElementById('modalBio').value = profile.bio || '';
+    document.getElementById('modalAdminPhoto').src = profile.foto;
+    openModal('editProfileModal');
+}
+
+function handleModalPhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showToast('File harus berupa gambar!', 'error'); return; }
+    if (file.size > 5 * 1024 * 1024) { showToast('Ukuran file maksimal 5MB!', 'error'); return; }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById('modalAdminPhoto').src = e.target.result;
+        showToast('Foto berhasil diupload! Klik Simpan untuk menyimpan.', 'success');
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeAdminPhoto() {
+    if (!confirm('Yakin ingin menghapus foto profil?')) return;
+    document.getElementById('modalAdminPhoto').src = 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=200';
+    showToast('Foto dihapus. Akan menggunakan foto default.', 'info');
+}
+
+function saveProfileFromModal() {
+    const nama = document.getElementById('modalNama').value.trim();
+    const gelar = document.getElementById('modalGelar').value.trim();
+    const jabatan = document.getElementById('modalJabatan').value.trim();
+    const nip = document.getElementById('modalNIP').value.trim();
+    const email = document.getElementById('modalEmail').value.trim();
+    const telepon = document.getElementById('modalTelepon').value.trim();
+    const alamat = document.getElementById('modalAlamat').value.trim();
+    const bio = document.getElementById('modalBio').value.trim();
+    const foto = document.getElementById('modalAdminPhoto').src;
+    
+    if (!nama || !jabatan || !email) { showToast('Nama, Jabatan, dan Email wajib diisi!', 'error'); return; }
+    if (!email.includes('@')) { showToast('Format email tidak valid!', 'error'); return; }
+    
+    appData.adminProfile = { ...appData.adminProfile, nama, gelar, jabatan, nip, email, telepon, alamat, bio, foto };
+    saveData();
+    updateAdminUI();
+    closeModal('editProfileModal');
+    addActivity('Update profil administrator', `Nama: ${nama}`);
+    showToast('Profil administrator berhasil diupdate!', 'success');
+}
+
+function handleSettingsPhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showToast('File harus berupa gambar!', 'error'); return; }
+    if (file.size > 5 * 1024 * 1024) { showToast('Ukuran file maksimal 5MB!', 'error'); return; }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        appData.adminProfile.foto = e.target.result;
+        saveData();
+        updateAdminUI();
+        addActivity('Ubah foto profil admin', 'Foto profil diperbarui');
+        showToast('Foto profil berhasil diubah!', 'success');
+    };
+    reader.readAsDataURL(file);
+}
+
+// SETTINGS TABS
+function switchSettingsTab(tabName, btn) {
+    document.querySelectorAll('.settings-tab-content').forEach(t => t.classList.add('hidden'));
+    document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    document.querySelectorAll('.tab-profile').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    if (tabName === 'profil') loadProfileSettings();
+}
+
+function loadProfileSettings() {
+    const profile = appData.adminProfile;
+    document.getElementById('profileNama').value = profile.nama;
+    document.getElementById('profileGelar').value = profile.gelar || '';
+    document.getElementById('profileJabatan').value = profile.jabatan;
+    document.getElementById('profileNIP').value = profile.nip || '';
+    document.getElementById('profileTelepon').value = profile.telepon || '';
+    document.getElementById('profileEmail').value = profile.email;
+    document.getElementById('profileAlamat').value = profile.alamat || '';
+    document.getElementById('profileJoinDate').value = profile.joinDate || '';
+    document.getElementById('profileBio').value = profile.bio || '';
+}
+
+function saveProfileSettings() {
+    const nama = document.getElementById('profileNama').value.trim();
+    const gelar = document.getElementById('profileGelar').value.trim();
+    const jabatan = document.getElementById('profileJabatan').value.trim();
+    const nip = document.getElementById('profileNIP').value.trim();
+    const telepon = document.getElementById('profileTelepon').value.trim();
+    const email = document.getElementById('profileEmail').value.trim();
+    const alamat = document.getElementById('profileAlamat').value.trim();
+    const joinDate = document.getElementById('profileJoinDate').value;
+    const bio = document.getElementById('profileBio').value.trim();
+    
+    if (!nama || !jabatan || !email) { showToast('Nama, Jabatan, dan Email wajib diisi!', 'error'); return; }
+    
+    appData.adminProfile = { ...appData.adminProfile, nama, gelar, jabatan, nip, telepon, email, alamat, joinDate, bio };
+    saveData();
+    updateAdminUI();
+    addActivity('Update profil administrator', `Nama: ${nama}`);
+    showToast('Profil administrator berhasil disimpan!', 'success');
+}
+
+// PASSWORD
+function togglePasswordVisibility(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = input.nextElementSibling.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+function checkPasswordStrength(password) {
+    const strengthBar = document.getElementById('passwordStrength');
+    const strengthText = document.getElementById('passwordStrengthText');
+    strengthBar.className = 'password-strength';
+    
+    if (password.length === 0) {
+        strengthText.textContent = 'Minimal 8 karakter dengan kombinasi huruf, angka, dan simbol';
+        strengthText.className = 'text-xs text-gray-500 mt-1';
+        return;
+    }
+    
+    let strength = 0;
+    if (password.length >= 8) strength++;
+    if (password.length >= 12) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+    
+    if (strength <= 2) {
+        strengthBar.classList.add('strength-weak');
+        strengthText.textContent = 'Kekuatan: Lemah';
+        strengthText.className = 'text-xs text-red-500 mt-1';
+    } else if (strength <= 4) {
+        strengthBar.classList.add('strength-medium');
+        strengthText.textContent = 'Kekuatan: Sedang';
+        strengthText.className = 'text-xs text-yellow-600 mt-1';
+    } else {
+        strengthBar.classList.add('strength-strong');
+        strengthText.textContent = 'Kekuatan: Kuat';
+        strengthText.className = 'text-xs text-green-600 mt-1';
+    }
+    
+    if (document.getElementById('confirmPassword').value) checkPasswordMatch();
+}
+
+function checkPasswordMatch() {
+    const newPass = document.getElementById('newPassword').value;
+    const confirmPass = document.getElementById('confirmPassword').value;
+    const matchText = document.getElementById('passwordMatch');
+    
+    if (confirmPass.length === 0) { matchText.textContent = ''; return; }
+    
+    if (newPass === confirmPass) {
+        matchText.textContent = '✓ Password cocok';
+        matchText.className = 'text-xs text-green-600 mt-1';
+    } else {
+        matchText.textContent = '✗ Password tidak cocok';
+        matchText.className = 'text-xs text-red-600 mt-1';
+    }
+}
+
+document.getElementById('confirmPassword')?.addEventListener('input', checkPasswordMatch);
+
+function changePassword() {
+    const oldPass = document.getElementById('oldPassword').value;
+    const newPass = document.getElementById('newPassword').value;
+    const confirmPass = document.getElementById('confirmPassword').value;
+    
+    if (!oldPass || !newPass || !confirmPass) { showToast('Semua field password wajib diisi!', 'error'); return; }
+    if (oldPass !== appData.adminProfile.password) { showToast('Password lama tidak sesuai!', 'error'); return; }
+    if (newPass.length < 8) { showToast('Password minimal 8 karakter!', 'error'); return; }
+    if (newPass !== confirmPass) { showToast('Konfirmasi password tidak cocok!', 'error'); return; }
+    
+    appData.adminProfile.password = newPass;
+    saveData();
+    
+    document.getElementById('oldPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+    document.getElementById('passwordStrength').className = 'password-strength';
+    document.getElementById('passwordStrengthText').textContent = 'Minimal 8 karakter dengan kombinasi huruf, angka, dan simbol';
+    document.getElementById('passwordMatch').textContent = '';
+    
+    addActivity('Ganti password admin', 'Password administrator diperbarui');
+    showToast('Password berhasil diubah!', 'success');
+}
+
+// OTHER SETTINGS
+function saveGeneralSettings() {
+    appData.settings.appName = document.getElementById('settingAppName').value;
+    appData.settings.appDesc = document.getElementById('settingAppDesc').value;
+    saveData();
+    addActivity('Update pengaturan umum', 'Nama aplikasi diperbarui');
+    showToast('Pengaturan umum berhasil disimpan!', 'success');
+}
+
+function saveNotificationSettings() {
+    appData.settings.notifEmail = document.getElementById('notifEmail').checked;
+    appData.settings.notifPush = document.getElementById('notifPush').checked;
+    appData.settings.notifSMS = document.getElementById('notifSMS').checked;
+    saveData();
+    showToast('Pengaturan notifikasi disimpan!', 'success');
+}
+
+function saveSecuritySettings() {
+    appData.settings.twoFA = document.getElementById('setting2FA').checked;
+    saveData();
+    showToast('Pengaturan keamanan disimpan!', 'success');
+}
+
+function saveBackupSettings() {
+    appData.settings.autoBackup = document.getElementById('settingAutoBackup').checked;
+    saveData();
+    showToast('Pengaturan backup disimpan!', 'success');
+}
+
+function handleLogoUpload(event) {
+    const file = event.target.files[0];
+    if (file) showToast('Logo berhasil diupload!', 'success');
+}
+
+function backupData() {
+    const dataStr = JSON.stringify(appData, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `backup-qrnews-admin-${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    addActivity('Backup data', 'Data berhasil di-backup');
+    showToast('Backup berhasil diunduh!', 'success');
+}
+
+function restoreData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            appData = { ...JSON.parse(JSON.stringify(defaultData)), ...data };
+            saveData();
+            updateAdminUI();
+            addActivity('Restore data', 'Data berhasil di-restore');
+            showToast('Data berhasil di-restore!', 'success');
+            showSection('dashboard');
+        } catch (err) {
+            showToast('File backup tidak valid!', 'error');
+        }
+    };
+    reader.readAsText(file);
+}
+
+function resetAllData() {
+    if (!confirm('Yakin ingin mereset semua data? Tindakan ini tidak dapat dibatalkan!')) return;
+    if (!confirm('Konfirmasi sekali lagi: Semua data akan dihapus!')) return;
+    appData = JSON.parse(JSON.stringify(defaultData));
+    saveData();
+    updateAdminUI();
+    showToast('Semua data berhasil direset!', 'success');
+    showSection('dashboard');
+}
+
+// DASHBOARD
+function updateDashboardStats() {
+    document.getElementById('statKegiatan').textContent = appData.kegiatan.length;
+    document.getElementById('statBerita').textContent = appData.berita.length;
+}
+
+function renderActivity() {
+    const container = document.getElementById('activityList');
+    if (appData.aktivitas.length === 0) {
+        container.innerHTML = '<div class="text-center py-8 text-gray-500"><i class="fas fa-clock text-4xl mb-2"></i><p>Belum ada aktivitas</p></div>';
+        return;
+    }
+    container.innerHTML = appData.aktivitas.slice(0, 10).map(act => `
+        <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl">
+            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-info text-green-600"></i>
+            </div>
+            <div class="flex-1">
+                <p class="text-sm font-medium text-gray-800">${act.action}</p>
+                <p class="text-xs text-gray-500">${act.detail}</p>
+            </div>
+            <span class="text-xs text-gray-500">${getTimeAgo(act.waktu)}</span>
+        </div>
+    `).join('');
+}
+
+// KEGIATAN
+function openKegiatanModal(id = null) {
+    document.getElementById('kegiatanId').value = '';
+    document.getElementById('kegiatanNama').value = '';
+    document.getElementById('kegiatanTanggal').value = '';
+    document.getElementById('kegiatanKategori').value = 'Pelatihan';
+    document.getElementById('kegiatanLokasi').value = '';
+    document.getElementById('kegiatanStatus').value = 'Selesai';
+    document.getElementById('kegiatanDeskripsi').value = '';
+    document.getElementById('kegiatanModalTitle').textContent = 'Tambah Kegiatan Baru';
+    
+    if (id) {
+        const item = appData.kegiatan.find(k => k.id === id);
+        if (item) {
+            document.getElementById('kegiatanId').value = item.id;
+            document.getElementById('kegiatanNama').value = item.nama;
+            document.getElementById('kegiatanTanggal').value = item.tanggal;
+            document.getElementById('kegiatanKategori').value = item.kategori;
+            document.getElementById('kegiatanLokasi').value = item.lokasi;
+            document.getElementById('kegiatanStatus').value = item.status;
+            document.getElementById('kegiatanDeskripsi').value = item.deskripsi;
+            document.getElementById('kegiatanModalTitle').textContent = 'Edit Kegiatan';
+        }
+    }
+    openModal('kegiatanModal');
+}
+
+function saveKegiatan() {
+    const id = document.getElementById('kegiatanId').value;
+    const nama = document.getElementById('kegiatanNama').value.trim();
+    const tanggal = document.getElementById('kegiatanTanggal').value;
+    const kategori = document.getElementById('kegiatanKategori').value;
+    const lokasi = document.getElementById('kegiatanLokasi').value.trim();
+    const status = document.getElementById('kegiatanStatus').value;
+    const deskripsi = document.getElementById('kegiatanDeskripsi').value.trim();
+    
+    if (!nama || !tanggal) { showToast('Nama dan tanggal wajib diisi!', 'error'); return; }
+    
+    if (id) {
+        const index = appData.kegiatan.findIndex(k => k.id === parseInt(id));
+        if (index !== -1) {
+            appData.kegiatan[index] = { ...appData.kegiatan[index], nama, tanggal, kategori, lokasi, status, deskripsi };
+            addActivity('Edit kegiatan', nama);
+            showToast('Kegiatan berhasil diupdate!', 'success');
+        }
+    } else {
+        appData.kegiatan.push({ id: Date.now(), nama, tanggal, kategori, lokasi, status, deskripsi });
+        addActivity('Tambah kegiatan baru', nama);
+        showToast('Kegiatan berhasil ditambahkan!', 'success');
+    }
+    saveData();
+    closeModal('kegiatanModal');
+    renderKegiatan();
+}
+
+function deleteKegiatan(id) {
+    if (!confirm('Yakin ingin menghapus kegiatan ini?')) return;
+    const item = appData.kegiatan.find(k => k.id === id);
+    appData.kegiatan = appData.kegiatan.filter(k => k.id !== id);
+    addActivity('Hapus kegiatan', item?.nama || '');
+    saveData();
+    renderKegiatan();
+    showToast('Kegiatan dihapus!', 'success');
+}
+
+function renderKegiatan() {
+    const search = document.getElementById('searchKegiatan')?.value.toLowerCase() || '';
+    const filter = document.getElementById('filterKategoriKegiatan')?.value || '';
+    let filtered = appData.kegiatan.filter(k => {
+        const matchSearch = k.nama.toLowerCase().includes(search) || k.lokasi.toLowerCase().includes(search);
+        const matchFilter = !filter || k.kategori === filter;
+        return matchSearch && matchFilter;
+    });
+    
+    const tbody = document.getElementById('kegiatanTableBody');
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-gray-500">Tidak ada data</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = filtered.map((k, i) => {
+        const badgeClass = k.status === 'Selesai' ? 'badge-success' : k.status === 'Berlangsung' ? 'badge-warning' : 'badge-info';
+        const kategoriClass = k.kategori === 'Pelatihan' ? 'badge-info' : k.kategori === 'Rapat' ? 'badge-warning' : k.kategori === 'Upacara' ? 'badge-danger' : 'badge-success';
+        return `
+            <tr class="table-row border-b">
+                <td class="py-4 px-4">${i + 1}</td>
+                <td class="py-4 px-4">
+                    <div>
+                        <p class="font-medium text-gray-800">${k.nama}</p>
+                        <p class="text-xs text-gray-500">${k.lokasi}</p>
+                    </div>
+                </td>
+                <td class="py-4 px-4 text-sm">${formatDate(k.tanggal)}</td>
+                <td class="py-4 px-4"><span class="badge ${kategoriClass}">${k.kategori}</span></td>
+                <td class="py-4 px-4"><span class="badge ${badgeClass}">${k.status}</span></td>
+                <td class="py-4 px-4">
+                    <div class="flex items-center space-x-2">
+                        <button onclick="openKegiatanModal(${k.id})" class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteKegiatan(${k.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// QR CODE
+let selectedQRColor = '1B5E20';
+
+function selectColor(btn) {
+    document.querySelectorAll('.color-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedQRColor = btn.dataset.color;
+}
+
+function generateQR() {
+    const name = document.getElementById('qrActivityName').value.trim();
+    const url = document.getElementById('qrUrl').value.trim();
+    const size = document.getElementById('qrSize').value;
+    
+    if (!url) { showToast('URL wajib diisi!', 'error'); return; }
+    
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(url)}&color=${selectedQRColor}`;
+    document.getElementById('qrPreview').innerHTML = `
+        <img src="${qrUrl}" alt="QR Preview" class="mb-4 max-w-full">
+        <p class="text-sm font-medium text-gray-800">${name || 'QR Code'}</p>
+        <p class="text-xs text-gray-500 mt-1 break-all">${url}</p>
+    `;
+    document.getElementById('downloadQrBtn').classList.remove('hidden');
+    
+    appData.qrCodes.unshift({ id: Date.now(), name: name || 'QR Code', url, color: selectedQRColor, size, qrUrl, tanggal: new Date().toISOString() });
+    saveData();
+    renderQRList();
+    addActivity('Generate QR Code', name || url);
+    showToast('QR Code berhasil dibuat!', 'success');
+}
+
+function downloadQR() {
+    const img = document.querySelector('#qrPreview img');
+    if (img) {
+        const link = document.createElement('a');
+        link.href = img.src;
+        link.download = 'qrcode-kemenag-tikep.png';
+        link.click();
+        showToast('QR Code berhasil diunduh!', 'success');
+    }
+}
+
+function renderQRList() {
+    const container = document.getElementById('qrList');
+    if (appData.qrCodes.length === 0) {
+        container.innerHTML = '<div class="empty-state col-span-full"><i class="fas fa-qrcode"></i><p>Belum ada QR Code yang dibuat</p></div>';
+        return;
+    }
+    container.innerHTML = appData.qrCodes.map(qr => `
+        <div class="border border-gray-200 rounded-2xl p-4 text-center">
+            <img src="${qr.qrUrl}" alt="QR" class="mx-auto mb-3 w-32 h-32">
+            <h4 class="font-semibold text-gray-800 text-sm mb-1">${qr.name}</h4>
+            <p class="text-xs text-gray-500 mb-3 truncate">${qr.url}</p>
+            <div class="flex items-center justify-center space-x-2">
+                <button onclick="downloadSpecificQR('${qr.qrUrl}')" class="text-blue-600 hover:text-blue-800"><i class="fas fa-download"></i></button>
+                <button onclick="deleteQR(${qr.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function downloadSpecificQR(url) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'qrcode.png';
+    link.click();
+    showToast('QR Code diunduh!', 'success');
+}
+
+function deleteQR(id) {
+    if (!confirm('Hapus QR Code ini?')) return;
+    appData.qrCodes = appData.qrCodes.filter(q => q.id !== id);
+    saveData();
+    renderQRList();
+    showToast('QR Code dihapus!', 'success');
+}
+
+// BERITA
+let beritaFileData = null;
+
+function openBeritaModal(id = null) {
+    document.getElementById('beritaId').value = '';
+    document.getElementById('beritaJudul').value = '';
+    document.getElementById('beritaKategori').value = 'Pelatihan';
+    document.getElementById('beritaKonten').value = '';
+    document.getElementById('beritaPreview').classList.add('hidden');
+    document.getElementById('beritaModalTitle').textContent = 'Tambah Berita Baru';
+    beritaFileData = null;
+    
+    if (id) {
+        const item = appData.berita.find(b => b.id === id);
+        if (item) {
+            document.getElementById('beritaId').value = item.id;
+            document.getElementById('beritaJudul').value = item.judul;
+            document.getElementById('beritaKategori').value = item.kategori;
+            document.getElementById('beritaKonten').value = item.konten;
+            if (item.gambar) {
+                document.getElementById('beritaPreview').src = item.gambar;
+                document.getElementById('beritaPreview').classList.remove('hidden');
+            }
+            document.getElementById('beritaModalTitle').textContent = 'Edit Berita';
+        }
+    }
+    openModal('beritaModal');
+}
+
+function handleBeritaFile(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            beritaFileData = e.target.result;
+            document.getElementById('beritaPreview').src = e.target.result;
+            document.getElementById('beritaPreview').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function saveBerita() {
+    const id = document.getElementById('beritaId').value;
+    const judul = document.getElementById('beritaJudul').value.trim();
+    const kategori = document.getElementById('beritaKategori').value;
+    const konten = document.getElementById('beritaKonten').value.trim();
+    
+    if (!judul || !konten) { showToast('Judul dan konten wajib diisi!', 'error'); return; }
+    
+    const gambar = beritaFileData || (id ? appData.berita.find(b => b.id === parseInt(id))?.gambar : 'https://images.unsplash.com/photo-1564121211834-e89889429e7f?w=400');
+    
+    if (id) {
+        const index = appData.berita.findIndex(b => b.id === parseInt(id));
+        if (index !== -1) {
+            appData.berita[index] = { ...appData.berita[index], judul, kategori, konten, gambar };
+            addActivity('Edit berita', judul);
+            showToast('Berita berhasil diupdate!', 'success');
+        }
+    } else {
+        appData.berita.unshift({ id: Date.now(), judul, kategori, konten, gambar, tanggal: new Date().toISOString().split('T')[0], views: 0 });
+        addActivity('Tambah berita baru', judul);
+        showToast('Berita berhasil dipublikasikan!', 'success');
+    }
+    saveData();
+    closeModal('beritaModal');
+    renderBerita();
+}
+
+function deleteBerita(id) {
+    if (!confirm('Yakin ingin menghapus berita ini?')) return;
+    const item = appData.berita.find(b => b.id === id);
+    appData.berita = appData.berita.filter(b => b.id !== id);
+    addActivity('Hapus berita', item?.judul || '');
+    saveData();
+    renderBerita();
+    showToast('Berita dihapus!', 'success');
+}
+
+function renderBerita() {
+    const search = document.getElementById('searchBerita')?.value.toLowerCase() || '';
+    const filter = document.getElementById('filterKategoriBerita')?.value || '';
+    let filtered = appData.berita.filter(b => {
+        const matchSearch = b.judul.toLowerCase().includes(search) || b.konten.toLowerCase().includes(search);
+        const matchFilter = !filter || b.kategori === filter;
+        return matchSearch && matchFilter;
+    });
+    
+    const container = document.getElementById('beritaGrid');
+    if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state col-span-full"><i class="fas fa-newspaper"></i><p>Tidak ada berita</p></div>';
+        return;
+    }
+    
+    container.innerHTML = filtered.map(b => {
+        const kategoriClass = b.kategori === 'Pelatihan' ? 'badge-info' : b.kategori === 'Rapat' ? 'badge-warning' : b.kategori === 'Upacara' ? 'badge-success' : 'badge-danger';
+        return `
+            <div class="border border-gray-200 rounded-2xl overflow-hidden hover:shadow-lg transition-all">
+                <img src="${b.gambar}" alt="News" class="w-full h-40 object-cover">
+                <div class="p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="badge ${kategoriClass}">${b.kategori}</span>
+                        <span class="text-xs text-gray-500">${formatDate(b.tanggal)}</span>
+                    </div>
+                    <h3 class="font-bold text-gray-800 mb-2">${b.judul}</h3>
+                    <p class="text-sm text-gray-600 line-clamp-2 mb-3">${b.konten}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500"><i class="fas fa-eye mr-1"></i> ${b.views || 0} views</span>
+                        <div class="flex space-x-2">
+                            <button onclick="openBeritaModal(${b.id})" class="text-blue-600"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteBerita(${b.id})" class="text-red-600"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// ALBUM
+let albumFiles = [];
+
+function openAlbumModal() {
+    document.getElementById('albumKategori').value = 'Pelatihan';
+    document.getElementById('albumPreviewList').innerHTML = '';
+    albumFiles = [];
+    openModal('albumModal');
+}
+
+function handleAlbumFiles(event) {
+    const files = Array.from(event.target.files);
+    const previewList = document.getElementById('albumPreviewList');
+    files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            albumFiles.push(e.target.result);
+            previewList.innerHTML += `<img src="${e.target.result}" class="w-full h-20 object-cover rounded">`;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function saveAlbum() {
+    const kategori = document.getElementById('albumKategori').value;
+    if (albumFiles.length === 0) { showToast('Pilih minimal 1 foto!', 'error'); return; }
+    
+    albumFiles.forEach(file => {
+        appData.album.unshift({ id: Date.now() + Math.random(), gambar: file, kategori, tanggal: new Date().toISOString().split('T')[0] });
+    });
+    addActivity('Upload foto', `${albumFiles.length} foto ke album ${kategori}`);
+    saveData();
+    closeModal('albumModal');
+    renderAlbum();
+    showToast(`${albumFiles.length} foto berhasil diupload!`, 'success');
+}
+
+function deleteAlbum(id) {
+    if (!confirm('Hapus foto ini?')) return;
+    appData.album = appData.album.filter(a => a.id !== id);
+    saveData();
+    renderAlbum();
+    showToast('Foto dihapus!', 'success');
+}
+
+let albumFilter = 'Semua';
+
+function filterAlbum(filter, btn) {
+    albumFilter = filter;
+    document.querySelectorAll('#album .tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-gray-100', 'text-gray-700');
+    });
+    btn.classList.add('active');
+    btn.classList.remove('bg-gray-100', 'text-gray-700');
+    renderAlbum();
+}
+
+function renderAlbum() {
+    let filtered = albumFilter === 'Semua' ? appData.album : appData.album.filter(a => a.kategori === albumFilter);
+    const container = document.getElementById('albumGrid');
+    if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state col-span-full"><i class="fas fa-images"></i><p>Tidak ada foto</p></div>';
+        return;
+    }
+    container.innerHTML = filtered.map(a => `
+        <div class="photo-grid-item">
+            <img src="${a.gambar}" alt="Photo" class="w-full h-48 object-cover">
+            <div class="photo-overlay">
+                <div class="flex space-x-2">
+                    <button onclick="deleteAlbum(${a.id})" class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center text-white"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-2">
+                <span class="text-white text-xs">${a.kategori}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+// VIDEO
+let videoFileData = null;
+
+function openVideoModal(id = null) {
+    document.getElementById('videoId').value = '';
+    document.getElementById('videoJudul').value = '';
+    document.getElementById('videoUrl').value = '';
+    document.getElementById('videoDurasi').value = '';
+    document.getElementById('videoPreview').classList.add('hidden');
+    document.getElementById('videoModalTitle').textContent = 'Tambah Video';
+    videoFileData = null;
+    
+    if (id) {
+        const item = appData.video.find(v => v.id === id);
+        if (item) {
+            document.getElementById('videoId').value = item.id;
+            document.getElementById('videoJudul').value = item.judul;
+            document.getElementById('videoUrl').value = item.url;
+            document.getElementById('videoDurasi').value = item.durasi;
+            if (item.thumbnail) {
+                document.getElementById('videoPreview').src = item.thumbnail;
+                document.getElementById('videoPreview').classList.remove('hidden');
+            }
+            document.getElementById('videoModalTitle').textContent = 'Edit Video';
+        }
+    }
+    openModal('videoModal');
+}
+
+function handleVideoFile(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            videoFileData = e.target.result;
+            document.getElementById('videoPreview').src = e.target.result;
+            document.getElementById('videoPreview').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function saveVideo() {
+    const id = document.getElementById('videoId').value;
+    const judul = document.getElementById('videoJudul').value.trim();
+    const url = document.getElementById('videoUrl').value.trim();
+    const durasi = document.getElementById('videoDurasi').value.trim();
+    
+    if (!judul) { showToast('Judul wajib diisi!', 'error'); return; }
+    
+    const thumbnail = videoFileData || (id ? appData.video.find(v => v.id === parseInt(id))?.thumbnail : 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600');
+    
+    if (id) {
+        const index = appData.video.findIndex(v => v.id === parseInt(id));
+        if (index !== -1) {
+            appData.video[index] = { ...appData.video[index], judul, url, durasi, thumbnail };
+            addActivity('Edit video', judul);
+            showToast('Video berhasil diupdate!', 'success');
+        }
+    } else {
+        appData.video.unshift({ id: Date.now(), judul, url, thumbnail, durasi: durasi || '00:00', tanggal: new Date().toISOString().split('T')[0], views: 0 });
+        addActivity('Tambah video baru', judul);
+        showToast('Video berhasil ditambahkan!', 'success');
+    }
+    saveData();
+    closeModal('videoModal');
+    renderVideo();
+}
+
+function deleteVideo(id) {
+    if (!confirm('Hapus video ini?')) return;
+    const item = appData.video.find(v => v.id === id);
+    appData.video = appData.video.filter(v => v.id !== id);
+    addActivity('Hapus video', item?.judul || '');
+    saveData();
+    renderVideo();
+    showToast('Video dihapus!', 'success');
+}
+
+function renderVideo() {
+    const container = document.getElementById('videoList');
+    if (appData.video.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-video"></i><p>Tidak ada video</p></div>';
+        return;
+    }
+    container.innerHTML = appData.video.map(v => `
+        <div class="flex items-center space-x-4 p-4 border border-gray-200 rounded-2xl hover:shadow-lg transition-all">
+            <div class="w-32 h-20 bg-gray-900 rounded-xl overflow-hidden flex-shrink-0 relative">
+                <img src="${v.thumbnail}" alt="Video" class="w-full h-full object-cover">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <i class="fas fa-play-circle text-white text-3xl"></i>
+                </div>
+            </div>
+            <div class="flex-1">
+                <h3 class="font-bold text-gray-800 mb-1">${v.judul}</h3>
+                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                    <span><i class="fas fa-clock mr-1"></i> ${v.durasi}</span>
+                    <span><i class="fas fa-eye mr-1"></i> ${v.views || 0} views</span>
+                    <span><i class="fas fa-calendar mr-1"></i> ${formatDate(v.tanggal)}</span>
+                </div>
+            </div>
+            <div class="flex space-x-2">
+                <button onclick="openVideoModal(${v.id})" class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                <button onclick="deleteVideo(${v.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// DOKUMEN
+let dokumenFileData = null;
+let dokumenFileName = '';
+
+function openDokumenModal() {
+    document.getElementById('dokumenJudul').value = '';
+    document.getElementById('dokumenKategori').value = 'SK';
+    document.getElementById('dokumenFileName').classList.add('hidden');
+    dokumenFileData = null;
+    dokumenFileName = '';
+    openModal('dokumenModal');
+}
+
+function handleDokumenFile(event) {
+    const file = event.target.files[0];
+    if (file) {
+        dokumenFileName = file.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            dokumenFileData = e.target.result;
+            document.getElementById('dokumenFileName').textContent = file.name;
+            document.getElementById('dokumenFileName').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function saveDokumen() {
+    const judul = document.getElementById('dokumenJudul').value.trim();
+    const kategori = document.getElementById('dokumenKategori').value;
+    if (!judul) { showToast('Judul wajib diisi!', 'error'); return; }
+    
+    const tipe = dokumenFileName.split('.').pop().toUpperCase();
+    const ukuran = dokumenFileData ? (dokumenFileData.length / 1024 / 1024).toFixed(1) + ' MB' : '0 MB';
+    
+    appData.dokumen.unshift({ id: Date.now(), judul, kategori, tipe, ukuran, tanggal: new Date().toISOString().split('T')[0], fileName: dokumenFileName || 'document.pdf', fileData: dokumenFileData });
+    addActivity('Upload dokumen', judul);
+    saveData();
+    closeModal('dokumenModal');
+    renderDokumen();
+    showToast('Dokumen berhasil diupload!', 'success');
+}
+
+function deleteDokumen(id) {
+    if (!confirm('Hapus dokumen ini?')) return;
+    const item = appData.dokumen.find(d => d.id === id);
+    appData.dokumen = appData.dokumen.filter(d => d.id !== id);
+    addActivity('Hapus dokumen', item?.judul || '');
+    saveData();
+    renderDokumen();
+    showToast('Dokumen dihapus!', 'success');
+}
+
+function downloadDokumen(id) {
+    const doc = appData.dokumen.find(d => d.id === id);
+    if (doc && doc.fileData) {
+        const link = document.createElement('a');
+        link.href = doc.fileData;
+        link.download = doc.fileName;
+        link.click();
+        showToast('Dokumen diunduh!', 'success');
+    } else {
+        showToast('File tidak tersedia', 'error');
+    }
+}
+
+let dokumenFilter = 'Semua';
+
+function filterDokumen(filter, btn) {
+    dokumenFilter = filter;
+    document.querySelectorAll('#dokumen .tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.classList.add('bg-gray-100', 'text-gray-700');
+    });
+    btn.classList.add('active');
+    btn.classList.remove('bg-gray-100', 'text-gray-700');
+    renderDokumen();
+}
+
+function renderDokumen() {
+    let filtered = dokumenFilter === 'Semua' ? appData.dokumen : appData.dokumen.filter(d => d.kategori === dokumenFilter);
+    const container = document.getElementById('dokumenList');
+    if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-file-alt"></i><p>Tidak ada dokumen</p></div>';
+        return;
+    }
+    
+    const iconMap = {
+        'PDF': { bg: 'bg-red-100', color: 'text-red-600', icon: 'fa-file-pdf' },
+        'DOC': { bg: 'bg-blue-100', color: 'text-blue-600', icon: 'fa-file-word' },
+        'DOCX': { bg: 'bg-blue-100', color: 'text-blue-600', icon: 'fa-file-word' },
+        'XLS': { bg: 'bg-green-100', color: 'text-green-600', icon: 'fa-file-excel' },
+        'XLSX': { bg: 'bg-green-100', color: 'text-green-600', icon: 'fa-file-excel' }
+    };
+    
+    container.innerHTML = filtered.map(d => {
+        const iconInfo = iconMap[d.tipe] || iconMap['PDF'];
+        return `
+            <div class="flex items-center justify-between p-4 border border-gray-200 rounded-2xl hover:shadow-lg transition-all">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 ${iconInfo.bg} rounded-xl flex items-center justify-center">
+                        <i class="fas ${iconInfo.icon} ${iconInfo.color} text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-800">${d.judul}</h3>
+                        <p class="text-sm text-gray-500">${d.tipe} • ${d.ukuran} • ${formatDate(d.tanggal)}</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="downloadDokumen(${d.id})" class="text-blue-600 hover:text-blue-800"><i class="fas fa-download"></i></button>
+                    <button onclick="deleteDokumen(${d.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// SERTIFIKAT
+function openSertifikatModal() {
+    document.getElementById('sertifikatNama').value = '';
+    document.getElementById('sertifikatKegiatan').value = '';
+    document.getElementById('sertifikatTanggal').value = '';
+    openModal('sertifikatModal');
+}
+
+function saveSertifikat() {
+    const nama = document.getElementById('sertifikatNama').value.trim();
+    const kegiatan = document.getElementById('sertifikatKegiatan').value.trim();
+    const tanggal = document.getElementById('sertifikatTanggal').value;
+    if (!nama || !kegiatan) { showToast('Nama dan kegiatan wajib diisi!', 'error'); return; }
+    
+    appData.sertifikat.unshift({ id: Date.now(), nama, kegiatan, tanggal });
+    addActivity('Generate sertifikat', `untuk ${nama}`);
+    saveData();
+    closeModal('sertifikatModal');
+    renderSertifikat();
+    showToast('Sertifikat berhasil dibuat!', 'success');
+}
+
+function deleteSertifikat(id) {
+    if (!confirm('Hapus sertifikat ini?')) return;
+    appData.sertifikat = appData.sertifikat.filter(s => s.id !== id);
+    saveData();
+    renderSertifikat();
+    showToast('Sertifikat dihapus!', 'success');
+}
+
+function renderSertifikat() {
+    const container = document.getElementById('sertifikatGrid');
+    if (appData.sertifikat.length === 0) {
+        container.innerHTML = '<div class="empty-state col-span-full"><i class="fas fa-certificate"></i><p>Tidak ada sertifikat</p></div>';
+        return;
+    }
+    container.innerHTML = appData.sertifikat.map(s => `
+        <div class="border-2 border-yellow-400 rounded-2xl p-6 text-center hover:shadow-lg transition-all">
+            <div class="bg-gray-100 rounded-lg p-4 mb-4">
+                <div class="w-full h-32 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded flex items-center justify-center">
+                    <i class="fas fa-certificate text-6xl text-yellow-600"></i>
+                </div>
+            </div>
+            <h3 class="font-bold text-gray-800 mb-1">${s.nama}</h3>
+            <p class="text-sm text-gray-600 mb-3">${s.kegiatan}</p>
+            <p class="text-xs text-gray-500 mb-3">${formatDate(s.tanggal)}</p>
+            <div class="flex items-center justify-center space-x-2">
+                <button onclick="showToast('Sertifikat diunduh!', 'success')" class="text-green-600 hover:text-green-800"><i class="fas fa-download"></i></button>
+                <button onclick="deleteSertifikat(${s.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// SAMBUTAN
+let sambutanFileData = null;
+let sambutanAudioData = null;
+let sambutanAudioName = '';
+let currentAudio = null;
+let isPlaying = false;
+
+function openSambutanModal(id = null) {
+    document.getElementById('sambutanId').value = '';
+    document.getElementById('sambutanNama').value = '';
+    document.getElementById('sambutanJabatan').value = '';
+    document.getElementById('sambutanJudul').value = '';
+    document.getElementById('sambutanPreview').classList.add('hidden');
+    document.getElementById('sambutanAudioName').classList.add('hidden');
+    document.getElementById('sambutanModalTitle').textContent = 'Tambah Sambutan';
+    sambutanFileData = null;
+    sambutanAudioData = null;
+    sambutanAudioName = '';
+    
+    if (id) {
+        const item = appData.sambutan.find(s => s.id === id);
+        if (item) {
+            document.getElementById('sambutanId').value = item.id;
+            document.getElementById('sambutanNama').value = item.nama;
+            document.getElementById('sambutanJabatan').value = item.jabatan;
+            document.getElementById('sambutanJudul').value = item.judul;
+            if (item.gambar) {
+                document.getElementById('sambutanPreview').src = item.gambar;
+                document.getElementById('sambutanPreview').classList.remove('hidden');
+            }
+            document.getElementById('sambutanModalTitle').textContent = 'Edit Sambutan';
+        }
+    }
+    openModal('sambutanModal');
+}
+
+function handleSambutanFile(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            sambutanFileData = e.target.result;
+            document.getElementById('sambutanPreview').src = e.target.result;
+            document.getElementById('sambutanPreview').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function handleSambutanAudio(event) {
+    const file = event.target.files[0];
+    if (file) {
+        sambutanAudioName = file.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            sambutanAudioData = e.target.result;
+            document.getElementById('sambutanAudioName').textContent = file.name;
+            document.getElementById('sambutanAudioName').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function saveSambutan() {
+    const id = document.getElementById('sambutanId').value;
+    const nama = document.getElementById('sambutanNama').value.trim();
+    const jabatan = document.getElementById('sambutanJabatan').value.trim();
+    const judul = document.getElementById('sambutanJudul').value.trim();
+    if (!nama || !judul) { showToast('Nama dan judul wajib diisi!', 'error'); return; }
+    
+    const gambar = sambutanFileData || (id ? appData.sambutan.find(s => s.id === parseInt(id))?.gambar : 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=200');
+    const audio = sambutanAudioData || (id ? appData.sambutan.find(s => s.id === parseInt(id))?.audio : null);
+    
+    if (id) {
+        const index = appData.sambutan.findIndex(s => s.id === parseInt(id));
+        if (index !== -1) {
+            appData.sambutan[index] = { ...appData.sambutan[index], nama, jabatan, judul, gambar, audio, audioName: sambutanAudioName || appData.sambutan[index].audioName };
+            addActivity('Edit sambutan', judul);
+            showToast('Sambutan berhasil diupdate!', 'success');
+        }
+    } else {
+        appData.sambutan.unshift({ id: Date.now(), nama, jabatan, judul, gambar, audio, audioName: sambutanAudioName || 'audio.mp3', durasi: '00:00' });
+        addActivity('Tambah sambutan baru', judul);
+        showToast('Sambutan berhasil ditambahkan!', 'success');
+    }
+    saveData();
+    closeModal('sambutanModal');
+    renderSambutan();
+}
+
+function deleteSambutan(id) {
+    if (!confirm('Hapus sambutan ini?')) return;
+    appData.sambutan = appData.sambutan.filter(s => s.id !== id);
+    saveData();
+    renderSambutan();
+    showToast('Sambutan dihapus!', 'success');
+}
+
+function playSambutan(id) {
+    const s = appData.sambutan.find(x => x.id === id);
+    if (!s) return;
+    
+    document.getElementById('playerImage').src = s.gambar;
+    document.getElementById('playerName').textContent = s.nama;
+    document.getElementById('playerTitle').textContent = s.judul;
+    document.getElementById('audioPlayer').classList.remove('hidden');
+    
+    if (s.audio) {
+        if (currentAudio) currentAudio.pause();
+        currentAudio = new Audio(s.audio);
+        currentAudio.play();
+        isPlaying = true;
+        updatePlayButton();
+        
+        currentAudio.ontimeupdate = function() {
+            const progress = (currentAudio.currentTime / currentAudio.duration) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('currentTime').textContent = formatTime(currentAudio.currentTime);
+        };
+        currentAudio.onloadedmetadata = function() {
+            document.getElementById('duration').textContent = formatTime(currentAudio.duration);
+        };
+        currentAudio.onended = function() {
+            isPlaying = false;
+            updatePlayButton();
+        };
+    } else {
+        showToast('File audio tidak tersedia', 'warning');
+    }
+}
+
+function togglePlayPause() {
+    if (!currentAudio) return;
+    if (isPlaying) currentAudio.pause();
+    else currentAudio.play();
+    isPlaying = !isPlaying;
+    updatePlayButton();
+}
+
+function updatePlayButton() {
+    const btn = document.getElementById('playPauseBtn');
+    btn.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play ml-1"></i>';
+}
+
+function skipAudio(seconds) {
+    if (!currentAudio) return;
+    currentAudio.currentTime += seconds;
+}
+
+function seekAudio(event) {
+    if (!currentAudio) return;
+    const bar = event.currentTarget;
+    const rect = bar.getBoundingClientRect();
+    const pos = (event.clientX - rect.left) / rect.width;
+    currentAudio.currentTime = pos * currentAudio.duration;
+}
+
+function closeAudioPlayer() {
+    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+    isPlaying = false;
+    document.getElementById('audioPlayer').classList.add('hidden');
+}
+
+function formatTime(seconds) {
+    if (isNaN(seconds)) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+function renderSambutan() {
+    const container = document.getElementById('sambutanList');
+    if (appData.sambutan.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-microphone-alt"></i><p>Tidak ada sambutan</p></div>';
+        return;
+    }
+    container.innerHTML = appData.sambutan.map(s => `
+        <div class="flex items-center space-x-4 p-4 border border-gray-200 rounded-2xl hover:shadow-lg transition-all">
+            <div class="w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
+                <img src="${s.gambar}" alt="Speaker" class="w-full h-full object-cover">
+            </div>
+            <div class="flex-1">
+                <h3 class="font-bold text-gray-800 mb-1">${s.nama}</h3>
+                <p class="text-sm text-gray-600 mb-2">${s.judul}</p>
+                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                    <span><i class="fas fa-clock mr-1"></i> ${s.durasi}</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="playSambutan(${s.id})" class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600"><i class="fas fa-play"></i></button>
+                <button onclick="openSambutanModal(${s.id})" class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                <button onclick="deleteSambutan(${s.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// LIVE STREAMING
+function startLiveStream() {
+    if (appData.liveStream) {
+        if (!confirm('Sudah ada live streaming aktif. Hentikan dan mulai baru?')) return;
+    }
+    const judul = prompt('Judul live streaming:');
+    if (!judul) return;
+    
+    appData.liveStream = { judul, startTime: new Date().toISOString(), viewers: Math.floor(Math.random() * 500) + 100 };
+    addActivity('Mulai live streaming', judul);
+    saveData();
+    renderLiveStream();
+    showToast('Live streaming dimulai!', 'success');
+}
+
+function stopLiveStream() {
+    if (!confirm('Hentikan live streaming?')) return;
+    appData.liveStream = null;
+    saveData();
+    renderLiveStream();
+    showToast('Live streaming dihentikan', 'success');
+}
+
+function renderLiveStream() {
+    const player = document.getElementById('livePlayer');
+    const info = document.getElementById('liveInfo');
+    
+    if (appData.liveStream) {
+        player.innerHTML = `
+            <div class="aspect-video relative">
+                <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600" alt="Live" class="w-full h-full object-cover">
+                <div class="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center space-x-1 live-indicator">
+                    <span class="w-2 h-2 bg-white rounded-full"></span>
+                    <span>LIVE</span>
+                </div>
+                <div class="absolute top-4 right-4 bg-black bg-opacity-70 text-white px-3 py-1 rounded-full text-sm">
+                    <i class="fas fa-users mr-1"></i> ${appData.liveStream.viewers} penonton
+                </div>
+            </div>
+        `;
+        info.innerHTML = `
+            <h4 class="font-bold text-gray-800 mb-2">${appData.liveStream.judul}</h4>
+            <p class="text-sm text-gray-600 mb-4">Siaran langsung dari Aula Kemenag Tikep</p>
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-500"><i class="fas fa-clock mr-1"></i> Mulai: ${new Date(appData.liveStream.startTime).toLocaleTimeString('id-ID')}</span>
+                <button onclick="stopLiveStream()" class="text-red-600 font-medium text-sm">Hentikan Live</button>
+            </div>
+        `;
+    } else {
+        player.innerHTML = `
+            <div class="aspect-video relative flex items-center justify-center">
+                <div class="text-center text-gray-400">
+                    <i class="fas fa-video-slash text-6xl mb-4"></i>
+                    <p class="text-lg">Tidak ada live streaming aktif</p>
+                </div>
+            </div>
+        `;
+        info.innerHTML = '<p class="text-sm text-gray-500">Belum ada siaran langsung</p>';
+    }
+}
+
+function openJadwalModal() {
+    document.getElementById('jadwalJudul').value = '';
+    document.getElementById('jadwalWaktu').value = '';
+    document.getElementById('jadwalLokasi').value = '';
+    openModal('jadwalModal');
+}
+
+function saveJadwal() {
+    const judul = document.getElementById('jadwalJudul').value.trim();
+    const waktu = document.getElementById('jadwalWaktu').value;
+    const lokasi = document.getElementById('jadwalLokasi').value.trim();
+    if (!judul || !waktu) { showToast('Judul dan waktu wajib diisi!', 'error'); return; }
+    
+    appData.jadwal.push({ id: Date.now(), judul, waktu, lokasi, mengingat: 0 });
+    addActivity('Tambah jadwal streaming', judul);
+    saveData();
+    closeModal('jadwalModal');
+    renderJadwal();
+    showToast('Jadwal berhasil ditambahkan!', 'success');
+}
+
+function deleteJadwal(id) {
+    if (!confirm('Hapus jadwal ini?')) return;
+    appData.jadwal = appData.jadwal.filter(j => j.id !== id);
+    saveData();
+    renderJadwal();
+    showToast('Jadwal dihapus!', 'success');
+}
+
+function renderJadwal() {
+    const container = document.getElementById('jadwalList');
+    if (appData.jadwal.length === 0) {
+        container.innerHTML = '<div class="empty-state"><i class="fas fa-calendar"></i><p>Tidak ada jadwal</p></div>';
+        return;
+    }
+    container.innerHTML = appData.jadwal.map(j => {
+        const date = new Date(j.waktu);
+        const now = new Date();
+        const diff = date - now;
+        let badgeText = '', badgeClass = 'badge-info';
+        if (diff < 0) { badgeText = 'Terlewat'; badgeClass = 'badge-danger'; }
+        else if (diff < 86400000) { badgeText = 'Besok'; badgeClass = 'badge-warning'; }
+        else { badgeText = Math.floor(diff / 86400000) + ' hari lagi'; }
+        
+        return `
+            <div class="p-4 border border-gray-200 rounded-2xl">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="font-semibold text-gray-800 text-sm">${j.judul}</h4>
+                    <span class="badge ${badgeClass}">${badgeText}</span>
+                </div>
+                <p class="text-xs text-gray-500 mb-2">${date.toLocaleString('id-ID')} • ${j.lokasi}</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-500"><i class="fas fa-bell mr-1"></i> ${j.mengingat} orang mengingat</span>
+                    <button onclick="deleteJadwal(${j.id})" class="text-red-600 text-sm font-medium">Hapus</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// STATISTIK
+function updateStatistikStats() {
+    document.getElementById('statTotalQR').textContent = appData.qrCodes.length + 1234;
+    document.getElementById('statTotalDownload').textContent = appData.dokumen.length * 100 + 856;
+}
+
+function initStatistikCharts() {
+    const weeklyCtx = document.getElementById('weeklyChart');
+    if (weeklyCtx) {
+        if (weeklyCtx.chart) weeklyCtx.chart.destroy();
+        weeklyCtx.chart = new Chart(weeklyCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+                datasets: [{ label: 'Pengunjung', data: [320, 450, 380, 520, 480, 290, 180], backgroundColor: '#1B5E20' }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    }
+    
+    const trafficCtx = document.getElementById('trafficChart');
+    if (trafficCtx) {
+        if (trafficCtx.chart) trafficCtx.chart.destroy();
+        trafficCtx.chart = new Chart(trafficCtx, {
+            type: 'pie',
+            data: {
+                labels: ['QR Code', 'Direct', 'Social Media', 'Email'],
+                datasets: [{ data: [45, 25, 20, 10], backgroundColor: ['#1B5E20', '#3B82F6', '#EF4444', '#F59E0B'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+    
+    const popularContainer = document.getElementById('popularContent');
+    const allContent = [
+        ...appData.berita.map(b => ({ title: b.judul, type: 'Berita', date: b.tanggal, views: b.views || 0 })),
+        ...appData.video.map(v => ({ title: v.judul, type: 'Video', date: v.tanggal, views: v.views || 0 }))
+    ].sort((a, b) => b.views - a.views).slice(0, 5);
+    
+    if (allContent.length === 0) {
+        popularContainer.innerHTML = '<div class="empty-state"><i class="fas fa-chart-line"></i><p>Belum ada data</p></div>';
+    } else {
+        popularContainer.innerHTML = allContent.map((c, i) => `
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl font-bold text-gray-400">${i + 1}</span>
+                    <div>
+                        <h4 class="font-semibold text-gray-800">${c.title}</h4>
+                        <p class="text-sm text-gray-500">${c.type} • ${formatDate(c.date)}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="font-bold text-gray-800">${c.views}</p>
+                    <p class="text-sm text-gray-500">views</p>
+                </div>
+            </div>
+        `).join('');
+    }
+}
+
+// PENGGUNA
+function openPenggunaModal(id = null) {
+    document.getElementById('penggunaId').value = '';
+    document.getElementById('penggunaNama').value = '';
+    document.getElementById('penggunaEmail').value = '';
+    document.getElementById('penggunaJabatan').value = '';
+    document.getElementById('penggunaRole').value = 'Editor';
+    document.getElementById('penggunaStatus').value = 'Aktif';
+    document.getElementById('penggunaModalTitle').textContent = 'Tambah Pengguna';
+    
+    if (id) {
+        const item = appData.pengguna.find(p => p.id === id);
+        if (item) {
+            document.getElementById('penggunaId').value = item.id;
+            document.getElementById('penggunaNama').value = item.nama;
+            document.getElementById('penggunaEmail').value = item.email;
+            document.getElementById('penggunaJabatan').value = item.jabatan;
+            document.getElementById('penggunaRole').value = item.role;
+            document.getElementById('penggunaStatus').value = item.status;
+            document.getElementById('penggunaModalTitle').textContent = 'Edit Pengguna';
+        }
+    }
+    openModal('penggunaModal');
+}
+
+function savePengguna() {
+    const id = document.getElementById('penggunaId').value;
+    const nama = document.getElementById('penggunaNama').value.trim();
+    const email = document.getElementById('penggunaEmail').value.trim();
+    const jabatan = document.getElementById('penggunaJabatan').value.trim();
+    const role = document.getElementById('penggunaRole').value;
+    const status = document.getElementById('penggunaStatus').value;
+    
+    if (!nama || !email) { showToast('Nama dan email wajib diisi!', 'error'); return; }
+    
+    if (id) {
+        const index = appData.pengguna.findIndex(p => p.id === parseInt(id));
+        if (index !== -1) {
+            appData.pengguna[index] = { ...appData.pengguna[index], nama, email, jabatan, role, status };
+            addActivity('Edit pengguna', nama);
+            showToast('Pengguna berhasil diupdate!', 'success');
+        }
+    } else {
+        appData.pengguna.push({ id: Date.now(), nama, email, jabatan, role, status, gambar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100' });
+        addActivity('Tambah pengguna baru', nama);
+        showToast('Pengguna berhasil ditambahkan!', 'success');
+    }
+    saveData();
+    closeModal('penggunaModal');
+    renderPengguna();
+}
+
+function deletePengguna(id) {
+    if (!confirm('Hapus pengguna ini?')) return;
+    const item = appData.pengguna.find(p => p.id === id);
+    appData.pengguna = appData.pengguna.filter(p => p.id !== id);
+    addActivity('Hapus pengguna', item?.nama || '');
+    saveData();
+    renderPengguna();
+    showToast('Pengguna dihapus!', 'success');
+}
+
+function renderPengguna() {
+    const tbody = document.getElementById('penggunaTableBody');
+    if (appData.pengguna.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-gray-500">Tidak ada pengguna</td></tr>';
+        return;
+    }
+    const roleClass = { 'Super Admin': 'badge-danger', 'Admin': 'badge-info', 'Editor': 'badge-warning', 'Viewer': 'badge-success' };
+    tbody.innerHTML = appData.pengguna.map((p, i) => `
+        <tr class="table-row border-b">
+            <td class="py-4 px-4">${i + 1}</td>
+            <td class="py-4 px-4">
+                <div class="flex items-center space-x-3">
+                    <img src="${p.gambar}" alt="User" class="w-10 h-10 rounded-full">
+                    <div>
+                        <p class="font-medium text-gray-800">${p.nama}</p>
+                        <p class="text-xs text-gray-500">${p.jabatan}</p>
+                    </div>
+                </div>
+            </td>
+            <td class="py-4 px-4 text-sm">${p.email}</td>
+            <td class="py-4 px-4"><span class="badge ${roleClass[p.role] || 'badge-info'}">${p.role}</span></td>
+            <td class="py-4 px-4"><span class="badge ${p.status === 'Aktif' ? 'badge-success' : 'badge-danger'}">${p.status}</span></td>
+            <td class="py-4 px-4">
+                <div class="flex items-center space-x-2">
+                    <button onclick="openPenggunaModal(${p.id})" class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                    <button onclick="deletePengguna(${p.id})" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// CHARTS
+function initCharts() {
+    const visitorCtx = document.getElementById('visitorChart');
+    if (visitorCtx) {
+        if (visitorCtx.chart) visitorCtx.chart.destroy();
+        visitorCtx.chart = new Chart(visitorCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul'],
+                datasets: [{ label: 'Pengunjung', data: [1200, 1900, 3000, 5000, 2847, 3200, 2847], borderColor: '#1B5E20', backgroundColor: 'rgba(27, 94, 32, 0.1)', tension: 0.4, fill: true }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    }
+    
+    const contentCtx = document.getElementById('contentChart');
+    if (contentCtx) {
+        if (contentCtx.chart) contentCtx.chart.destroy();
+        contentCtx.chart = new Chart(contentCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Berita', 'Foto', 'Video', 'Dokumen', 'Sertifikat'],
+                datasets: [{ data: [appData.berita.length, appData.album.length, appData.video.length, appData.dokumen.length, appData.sertifikat.length], backgroundColor: ['#1B5E20', '#3B82F6', '#EF4444', '#8B5CF6', '#F59E0B'] }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    }
+}
+
+// GLOBAL SEARCH
+document.getElementById('globalSearch')?.addEventListener('input', function(e) {
+    const query = e.target.value.toLowerCase();
+    if (query.length < 2) return;
+    const found = [
+        ...appData.kegiatan.map(k => ({ type: 'Kegiatan', name: k.nama, section: 'kegiatan' })),
+        ...appData.berita.map(b => ({ type: 'Berita', name: b.judul, section: 'berita' })),
+        ...appData.video.map(v => ({ type: 'Video', name: v.judul, section: 'video' })),
+        ...appData.dokumen.map(d => ({ type: 'Dokumen', name: d.judul, section: 'dokumen' })),
+        ...appData.pengguna.map(p => ({ type: 'Pengguna', name: p.nama, section: 'pengguna' }))
+    ].find(item => item.name.toLowerCase().includes(query));
+    
+    if (found) {
+        showSection(found.section);
+        showToast(`Ditemukan: ${found.name} (${found.type})`, 'info');
+    }
+});
+
+// INITIALIZATION
+document.addEventListener('DOMContentLoaded', function() {
+    updateAdminUI();
+    showSection('dashboard');
+});
+</script>
+
+</body>
+</html>
